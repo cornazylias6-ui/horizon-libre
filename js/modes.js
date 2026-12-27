@@ -1,0 +1,110 @@
+// Modes de jeu hors histoire : championnats, duels pour la voiture, défis à étoiles, course infinie, défi du jour, panneaux, trophées.
+// Une épreuve a la même forme que dans l'histoire (story.js) ; « mode » dit d'où elle vient.
+import {CARS} from './cars.js';import {MAPS} from './maps.js';import {ALL,STORY,stars} from './story.js';import * as Q from './shop.js';
+const N='Nora',cat=(...c)=>CARS.filter(q=>c.includes(q.cat)).map(q=>q.id),bank=id=>MAPS[id].bank,small=id=>id==='arene';
+const lapOf=id=>MAPS[id].laps||(small(id)?2:1);
+// ----- championnats : points 25-18-15-12-10-8-6-4-2-1, gains à la fin -----
+export const PTS=[25,18,15,12,10,8,6,4,2,1];
+const cup=(id,n,d,img,cars,opp,cr,box,sk,m)=>({id,n,d,img,cars,opp,cr,box,sk,m});
+const BASE=[
+ // une saison par catégorie
+ cup('c1','Saison Compactes','Légères, vives, pare-chocs contre pare-chocs','gp',cat('Compacte'),['civic','mini','p205','escort','fiat500','r32'],14000,'atelier',.86,[['gp','jour'],['jp','soir'],['toscane','jour'],['arene','jour'],['automne','soir']]),
+ cup('c2','Saison Japonaises','Néons, pluie et moteurs turbo','rocade',cat('Japonaise'),['skyline','supra','rx7','gtr','z240','s15'],18000,'atelier',.88,[['jp','jour'],['rocade','nuit'],['alpes','soir'],['gp','pluie'],['jp','nuitp']]),
+ cup('c4','Saison Classiques','Des lignes d’époque sur de belles routes','toscane',cat('Classique'),['etype','sl300','giulia','porsche','countach','spider'],22000,'atelier',.885,[['toscane','soir'],['riviera','jour'],['highlands','soir'],['ardennes','jour'],['ile','jour']]),
+ cup('c3','Saison Rallye','Terre, neige, pluie et cols','savane',cat('Rallye'),['delta','urquattro','subaru','s1','stratos'],24000,'import',.89,[['savane','jour'],['highlands','pluie'],['neige','jour'],['andes','soir'],['islande','jour'],['alpes','pluie']]),
+ cup('c14','Saison Tout-terrain','Gros pneus, grands espaces','canyon',cat('Tout-terrain'),['raptor','defender','h2','jeep','urus'],24000,'import',.88,[['canyon','jour'],['savane','soir'],['andes','jour'],['highlands','jour'],['sel','soir']]),
+ cup('c5','Saison Muscle cars','Gros V8 et longues lignes droites','triovale',cat('Muscle car'),['challenger','mustang','camaro70','charger'],28000,'import',.9,[['canyon','soir'],['ovale','jour'],['automne','jour'],['triovale','nuit'],['sel','jour']]),
+ cup('c6','Saison Sportives','Cinq circuits, cinq ambiances','ardennes',cat('Sportive'),['m3','rs5','m4','c8c','gt3','e46'],32000,'import',.91,[['gp','jour'],['ardennes','pluie'],['automne','soir'],['riviera','jour'],['dunes','nuit']]),
+ cup('c8','Saison Supercars','Plus de 500 chevaux, aucun répit','dunes',cat('Supercar','Concept-car'),['r8','viper','amggt','m720','svj','gallardo'],44000,'prestige',.92,[['dunes','nuit'],['baie','soir'],['ardennes','jour'],['metropole','nuit'],['gp','soir'],['rocade','nuitp']]),
+ cup('c10','Saison Hypercars','Lignes droites sans fin','sel',cat('Hypercar'),['veyron','chiron','ccx','gemera','p1','senna'],62000,'prestige',.93,[['sel','jour'],['baie','nuit'],['ardennes','soir'],['rocade','nuit'],['speedway','soir'],['dunes','jour']]),
+ cup('c11','Saison Formule 1','Six Grands Prix en monoplace','gp',cat('Formule 1'),['mp4','mcl35','gulf22'],70000,'prestige',.935,[['gp','jour'],['dunes','nuit'],['automne','jour'],['ardennes','pluie'],['metropole','soir'],['gp','soir']]),
+ cup('c13','Saison NASCAR','24 pilotes, trois anneaux, aspiration et coups de portière','speedway',['nascar','charger','camaro70','challenger'],['nascar'],50000,'prestige',.925,[['ovale','jour'],['triovale','soir'],['speedway','jour'],['ovale','nuit'],['triovale','jour'],['speedway','nuit']]),
+ // grands événements, toutes catégories
+ cup('c7','Tour d’Italie','Riviera, collines et village de pierre','riviera',cat('Classique','Sportive','Supercar'),['gallardo','c8c','grantur','svj','giulia'],36000,'import',.91,[['riviera','soir'],['toscane','jour'],['alpes','jour'],['toscane','soir']]),
+ cup('c9','Autour du monde','Six pays, six routes','ile',null,['skyline','gt3','r8','delta','mustang'],52000,'prestige',.915,[['ile','jour'],['islande','soir'],['canyon','jour'],['neige','jour'],['andes','jour'],['highlands','pluie']]),
+ cup('c12','La Couronne','Six courses, les meilleurs pilotes, une seule couronne','ardennes',null,['senna','p1','chiron','zondar','centenario'],110000,'prestige',.945,[['jp','soir'],['alpes','jour'],['riviera','jour'],['sel','soir'],['boucle','jour'],['rocade','nuitp']])];
+// Carrière : dans chaque catégorie, Coupe (3 courses), Saison (5 ou 6), puis Masters (4 courses, 18 pilotes, une voiture à gagner).
+// Quatre licences ouvrent les catégories ; un podium final rapporte un point de licence. Finir le chapitre d'histoire d'une catégorie l'ouvre aussi.
+export const LIC=[['Amateur',0],['Semi-pro',2],['Pro',5],['Élite',9]];
+export const SERIES=[['c1','Compactes',0,'r32'],['c2','Japonaises',0,'s15'],['c4','Classiques',0,'etype'],['c3','Rallye',1,'s1'],['c14','Tout-terrain',1,'h2'],['c5','Muscle cars',1,'mustang'],['c6','Sportives',1,'grantur'],['c8','Supercars',2,'centenario'],['c13','NASCAR',2,'nascar'],['c10','Hypercars',3,'veyron'],['c11','Formule 1',3,'gulf22']].map(([id,n,lic,prize])=>({id,n,lic,prize}));
+const TI={jour:'soir',soir:'nuit',nuit:'jour',pluie:'jour',nuitp:'soir'},hk=v=>Math.round(v/500)*500;
+for(const r of SERIES){const b=r.b=BASE.find(c=>c.id===r.id),n=b.m.length;r.cups=[
+  {...b,id:r.id+'a',n:'Coupe '+r.n,d:'Trois courses pour te faire un nom',cr:hk(b.cr*.45),box:'atelier',sk:b.sk-.02,m:b.m.slice(0,3),img:b.m[0][0],step:0,ser:r},
+  Object.assign(b,{step:1,ser:r}),
+  {...b,id:r.id+'z',n:'Masters '+r.n,d:'Les meilleurs de la catégorie, et une voiture à gagner',cr:hk(b.cr*1.8),box:'prestige',sk:Math.min(.955,b.sk+.02),m:b.m.slice(n-4).map(([m,t])=>[m,TI[t]]),img:b.m[n-1][0],step:2,ser:r,prize:r.prize,fl:17}]}
+export const OPENS={c7:3,c9:6,c12:12};export const EVTS=BASE.filter(c=>OPENS[c.id]);
+export const CUPS=[...SERIES.flatMap(r=>r.cups),...EVTS];
+export const pts=S=>CUPS.filter(c=>stars(S,'cup_'+c.id)>0).length;
+// catégorie de chaque chapitre de l'histoire : celle de la plupart de ses voitures
+const CS={Compacte:'c1',Japonaise:'c2',Classique:'c4',Rallye:'c3','Tout-terrain':'c14','Muscle car':'c5',Sportive:'c6',Supercar:'c8',Hypercar:'c10','Formule 1':'c11'};
+export const chSer=STORY.map(c=>{const n={};for(const id of c.cars){const k=id==='nascar'?'c13':CS[CARS.find(q=>q.id===id).cat]||'c8';n[k]=(n[k]||0)+1}const k=/ovale|triovale|speedway/.test(c.ev[0].map)?'c13':Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return SERIES.find(r=>r.id===k)});
+export const serOpen=(S,r)=>pts(S)>=LIC[r.lic][1]||STORY.some((c,i)=>chSer[i]===r&&c.ev.every(e=>stars(S,e.id)));
+export function cupOpen(S,c){if(!c.ser)return pts(S)>=OPENS[c.id];return serOpen(S,c.ser)&&(!c.step||stars(S,'cup_'+c.ser.cups[c.step-1].id)>0)}
+export const cupWhy=(S,c)=>!c.ser?`${OPENS[c.id]} podiums en championnat`:!serOpen(S,c.ser)?`Licence ${LIC[c.ser.lic][0]}`:`Podium en ${c.ser.cups[c.step-1].n.split(' ')[0]}`;
+// prochaine étape à courir dans une catégorie
+export const serNext=(S,r)=>r.cups.find(c=>stars(S,'cup_'+c.id)<1)||r.cups.find(c=>stars(S,'cup_'+c.id)<3)||r.cups[2];
+export function cupEv(c,i){const[map,time]=c.m[i];return{id:'cup_'+c.id,mode:'cup',cup:c,i,fl:c.fl&&MAPS[map].W>=7&&!MAPS[map].field?c.fl:0,n:`${c.n} · ${i+1}/${c.m.length}`,type:'course',map,time,laps:lapOf(map),goal:10,sk:c.sk,cars:c.cars,opp:c.opp,cr:Math.round(c.cr/c.m.length*.4/100)*100,boss:i===c.m.length-1&&c.m.length>4,
+ say:[[N,i?(i===c.m.length-1?'Dernière manche. C’est ici que tout se joue.':'Garde de quoi tenir jusqu’à la dernière manche : ce sont les points qui comptent.'):`${c.m.length} manches. 25 points au premier, puis 18, 15, 12, et ainsi de suite jusqu’au dixième. Une mauvaise course ne te condamne pas.`]],win:[[N,'Les points sont pris. On passe à la suite.']],lose:[[N,'On continue, rien n’est perdu.']]}}
+// classement d'un championnat en cours : S.cup[id]={i,p:{nom:points}}
+export function cupTable(S,c){const s=S.cup?.[c.id];return Object.entries(s?.p||{}).sort((a,b)=>b[1]-a[1]||(b[0]==='Toi')-(a[0]==='Toi'))}
+// renvoie {done,pos} après une course
+export function cupScore(S,c,i,names){const s=(S.cup??={})[c.id]=i?(S.cup[c.id]||{i:0,p:{}}):{i:0,p:{}};names.forEach((n,k)=>s.p[n]=(s.p[n]||0)+(PTS[k]||0));s.i=i+1;return{done:s.i>=c.m.length,pos:cupTable(S,c).findIndex(q=>q[0]==='Toi')+1}}
+// ----- duels : la première victoire donne la voiture du rival -----
+const R=(car,riv,rc,map,time,a,b)=>({car,riv,rc,map,time,a,b});
+const RV=[
+ R('mini','Zoé','#c21f1f','toscane','jour','Ma Mini tient dans une poche. Toi, tu vas tenir dans mon rétro.','Prends-la. Elle aime les virages, sois gentil avec elle.'),
+ R('giulia','Matteo','#8c1c22','riviera','soir','C’était la voiture de mon grand-père. Je ne la joue pas à la légère.','Il aurait aimé te voir rouler. Garde-la bien.'),
+ R('evo2','Anke','#16181a','automne','jour','Un gros aileron, un petit moteur, beaucoup de courage.','Le courage, tu en avais plus que moi.'),
+ R('kenmeri','Kenji','#d8d6d0','jp','soir','Il en reste moins de deux cents. Et une seule ici.','Maintenant elle est dans ton garage. Je viendrai la voir.'),
+ R('delorean','Doc','#8d949c','rocade','nuit','À 142 km/h, il devrait se passer quelque chose.','Il s’est passé quelque chose : tu m’as doublé.'),
+ R('delta','Paola','#c21f1f','savane','jour','La terre, la poussière, et une Delta. Le reste ne compte pas.','Elle te reconnaît déjà, écoute-la.'),
+ R('raptor','Buck','#d8632a','canyon','jour','Trois tonnes de bruit. Essaie de passer.','Tu es passé. Prends les clés, elle boit beaucoup.'),
+ R('nsx','Haruka','#c21f1f','alpes','jour','Le col, je le monte les yeux fermés. Garde les tiens ouverts.','Tu as redescendu mieux que je n’ai monté.'),
+ R('e46','Lukas','#2f6bd8','gp','pluie','Six cylindres en ligne et une piste mouillée. J’adore.','D’accord, sous la pluie aussi.'),
+ R('countach','Romeo','#f0b400','riviera','jour','Elle est large, bruyante et je ne vois rien derrière. Tant mieux.','La portière s’ouvre vers le haut. Fais attention au plafond.'),
+ R('i8','Nils','#e8e8e4','highlands','soir','Elle démarre sans un bruit. Tu ne me verras pas venir.','Moi non plus, je ne t’ai pas vu venir.'),
+ R('stratos','Gabriella','#2c7a4b','highlands','pluie','Courte, nerveuse, capricieuse. La voiture aussi.','Elle ne pardonne rien. Toi si, apparemment.'),
+ R('c8c','Alessia','#8c1c22','toscane','soir','Écoute ce moteur. Voilà. Maintenant essaie de le suivre.','Tu l’as suivi, puis dépassé. Bravo.'),
+ R('urus','Karim','#f0b400','dunes','nuit','Un tout-terrain de 650 chevaux. Rien n’est raisonnable ici.','Au moins, tu auras de la place dans le coffre.'),
+ R('db11','James','#4c5a52','highlands','jour','Je suis un homme calme. Sauf quand on me double.','Je reste calme. Presque.'),
+ R('rwb','Aya','#e8e8e4','rocade','nuitp','Des ailes larges comme un camion, et je passe quand même partout.','Tu es passé où je ne passais pas.'),
+ R('gtr','Ryo','#7a868f','jp','nuit','On m’appelle Godzilla. La voiture, pas moi.','Le monstre change de maître.'),
+ R('viper','Dixie','#2c7a4b','canyon','soir','Dix cylindres. Pas d’excuses.','Pas d’excuses. Tu étais plus rapide.'),
+ R('cgt','Walter','#c9ccd1','ardennes','jour','Beaucoup de pilotes ont eu peur d’elle. Ils avaient raison.','Tu n’as pas eu peur. Ou tu le caches bien.'),
+ R('svj','Bianca','#2fce5a','dunes','soir','Elle détient des records. Moi aussi.','Il va falloir réécrire la liste.'),
+ R('ccx','Sven','#d8632a','sel','jour','395 au compteur, il me faut juste de la place.','De la place, il y en avait. C’est toi qui l’as prise.'),
+ R('zondar','Horacio','#1b4fb0','ardennes','soir','J’ai dessiné chaque pièce. Je sais jusqu’où elle va.','Tu l’as emmenée plus loin que moi.'),
+ R('senna','Ana','#e8e8e4','gp','pluie','Un nom pareil, ça oblige à être bon sous la pluie.','Sous la pluie, tu portes bien ce nom.'),
+ R('chiron','Élise','#1b4fb0','sel','soir','Mille cinq cents chevaux et un coucher de soleil. Essaie de suivre.','C’était la dernière clé de mon trousseau. Elle est à toi.')];
+export const DUELS=RV.map((r,i)=>({id:'du_'+r.car,mode:'duel',i,n:r.riv,type:'duel',map:r.map,time:r.time,laps:lapOf(r.map),goal:1,sk:.865+i*.0032,riv:r.riv,rc:r.rc,opp:[r.car],prize:r.car,cars:null,cr:5000+i*1500,say:[[r.riv,r.a]],win:[[r.riv,r.b]],lose:[[r.riv,i%2?'Reviens quand tu veux, les clés restent sur la table.':'Presque. On remet ça ?']]}));
+// trois rivaux proposés à la fois : jamais bloqué sur un seul
+export const duelOpen=(S,e)=>stars(S,e.id)>0||DUELS.filter(d=>d.i<e.i&&!stars(S,d.id)).length<3;
+// ----- défis de piste : chrono, drift, course infinie sur chaque map -----
+const mk=(id,type,o)=>({id:`de_${type}_${id}`,mode:'defi',map:id,type,cars:null,goal:1,laps:1,cr:4000,time:'jour',win:[[N,'Joli. Tu peux encore viser l’étoile d’après.']],lose:[[N,'Encore une fois ? Tu connais la route, maintenant.']],...o});
+const DT={jp:'soir',rocade:'nuit',baie:'soir',metropole:'nuit',dunes:'nuit',arene:'soir',canyon:'soir',riviera:'soir'};
+export const DEFIS=Object.keys(MAPS).map(id=>{const m=MAPS[id],t=DT[id]||'jour';return{map:id,ev:[
+ mk(id,'chrono',{n:`Chrono · ${m.name}`,k:1.4,time:t,say:[[N,'Un tour. Plus tu es rapide, plus tu prends d’étoiles.']]}),
+ ...(bank(id)?[]:[mk(id,'drift',{n:`Drift · ${m.name}`,full:1,lim:100,pts:4000,p2:9000,p3:16000,time:t,cr:4500,say:[[N,'Cent secondes pour marquer. Tiens la glisse : le multiplicateur monte jusqu’à cinq.']]})]),
+ mk(id,'survie',{n:`Course infinie · ${m.name}`,g1:8,g2:18,g3:30,time:t,laps:99,cr:4500,say:[[N,'Chaque portique te rend du temps, mais de moins en moins. Va le plus loin possible.']]})]}});
+export const DEF=Object.fromEntries([...DEFIS.flatMap(d=>d.ev),...DUELS].map(e=>[e.id,e]));
+// ----- défi du jour : le même pour toute la journée, voiture prêtée -----
+export function daily(S){const d=Q.day(S).d;let s=d*7919%2147483647;const r=n=>{s=s*48271%2147483647;return s%n},K=Object.keys(MAPS),map=K[r(K.length)],c=CARS[r(CARS.length)],ty=['course','chrono','elim','survie',bank(map)?'course':'drift'][r(5)];
+ return{id:'jour',mode:'jour',d,n:'Défi du jour',type:ty,map,time:['jour','soir','nuit','pluie'][r(4)],laps:ty==='survie'?99:ty==='elim'?9:lapOf(map),goal:3,sk:.89,every:26,k:1.42,lim:100,pts:3500,p2:8000,p3:14000,full:1,g1:8,g2:16,g3:26,cars:[c.id],only:1,opp:ty==='course'||ty==='elim'?Q.near(c.id):null,cr:12000,
+  say:[[N,`Aujourd’hui, on te prête une ${c.brand} ${c.name}. Demain, ce sera autre chose.`]],win:[[N,'Défi du jour réussi. Le suivant arrive demain.']],lose:[[N,'Tu as jusqu’à ce soir pour réessayer autant que tu veux.']]}}
+export const dayDone=S=>Q.day(S).def||0;
+// ----- panneaux à trouver en balade : dix par map -----
+export const PAN=10;export const panels=id=>{let s=0;for(const c of id)s=(s*31+c.charCodeAt(0))%2147483647;return Array.from({length:PAN},(_,i)=>{s=(s*48271+11)%2147483647;return{f:(i+.25+(s%500)/1000)/PAN,l:(s>>9&1?1:-1)*(.35+(s%97)/97*.45)}})};
+// ----- trophées : paliers permanents -----
+const nS=S=>ALL.reduce((a,e)=>a+stars(S,e.id),0),dS=S=>Object.values(DEF).filter(e=>e.mode==='defi').reduce((a,e)=>a+stars(S,e.id),0),T=(id,n,d,v,t)=>({id,n,d,v,t});
+export const TRO=[
+ T('st','Raconte-moi une histoire','Étoiles gagnées en histoire',nS,[10,40,90,150,200]),T('ch','Vainqueur de finales','Finales d’histoire gagnées',S=>ALL.filter(e=>e.boss&&stars(S,e.id)).length,[1,4,8,12,18]),
+ T('du','Trousseau de clés','Voitures gagnées en duel',S=>DUELS.filter(e=>stars(S,e.id)).length,[1,5,10,16,24]),T('cu','Armoire à coupes','Championnats gagnés',S=>CUPS.filter(c=>stars(S,'cup_'+c.id)>2).length,[1,4,10,20,36]),
+ T('de','Chasseur d’étoiles','Étoiles gagnées en défis',dS,[5,20,50,100,150]),T('jo','Rendez-vous quotidien','Défis du jour réussis',S=>S.st?.jour||0,[1,5,15,30,60]),
+ T('pa','Œil de lynx','Panneaux trouvés',S=>Object.values(S.pan||{}).reduce((a,l)=>a+l.length,0),[5,25,60,120,200]),T('ow','Collectionneur','Voitures dans ton garage',S=>S.own.length,[12,20,35,50,CARS.length]),
+ T('wi','Première place','Courses gagnées',S=>S.st?.win||0,[1,10,30,75,150]),T('km','Grand voyageur','Kilomètres roulés',S=>Math.floor(S.st?.km||0),[20,100,300,800,2000]),
+ T('dr','Roi de la glisse','Crédits gagnés en drift',S=>S.st?.drift||0,[2000,10000,40000,100000,250000]),T('cl','Sans une rayure','Secteurs propres',S=>S.st?.clean||0,[20,100,300,800,2000]),
+ T('bo','Déballage','Conteneurs ouverts',S=>S.st?.box||0,[3,10,30,60,120]),T('ma','Tour du monde','Maps visitées',S=>Object.keys(S.vu||{}).length,[3,8,14,18,Object.keys(MAPS).length]),
+ T('vm','Pied au plancher','Vitesse maximale atteinte, en km/h',S=>S.st?.vmax||0,[180,240,300,350,400]),T('su','Infatigable','Portiques passés en une course infinie',S=>S.st?.gates||0,[8,15,25,40,60])];
+export const TCR=[2000,5000,10000,20000,40000],TBX=['atelier','atelier','import','import','prestige'];
+export const troLv=(S,t)=>{const v=t.v(S);return t.t.filter(x=>v>=x).length},troReady=S=>TRO.reduce((a,t)=>a+Math.max(0,troLv(S,t)-(S.tro?.[t.id]||0)),0);
+export function troClaim(S,id){const t=TRO.find(q=>q.id===id),k=S.tro?.[id]||0;if(!t||troLv(S,t)<=k)return null;(S.tro??={})[id]=k+1;S.cr+=TCR[k];Q.give(S,{box:TBX[k]});return{cr:TCR[k],box:TBX[k]}}

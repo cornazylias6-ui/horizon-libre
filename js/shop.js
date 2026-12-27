@@ -8,9 +8,9 @@ const it=(k,id,n,v,r)=>({k,id:k+'_'+id,n,v,r});
 export const ITEMS=[
  it('fin','gloss','Brillant','gloss'),it('fin','metal','Métallisé','metal'),it('fin','mat','Mat','mat'),it('fin','satin','Satiné','satin',0),it('fin','candy','Laque candy','candy',1),it('fin','pearl','Nacré','pearl',2),it('fin','chrome','Chrome','chrome',2),it('fin','cham','Caméléon','cham',3),
  it('deco','0','Aucune',0),it('deco','1','Doubles bandes',1),it('deco','2','Bande centrale',2,0),it('deco','3','Filets de bas de caisse',3,0),it('deco','4','Deux tons',4,0),it('deco','6','Balafre',6,1),it('deco','8','Dégradé',8,1),it('deco','7','Damier',7,1),it('deco','5','Camouflage',5,2),it('deco','9','Circuit imprimé',9,3),
- it('win','std','D’origine',null),it('win','cl','Claires',['#0a0e10',.2]),it('win','dk','Fumées',['#050607',.82]),it('win','bl','Miroir bleu',['#2f6bd8',.93,1],1),it('win','or','Miroir or',['#d9a441',.95,1],2),it('win','ro','Miroir rubis',['#d0304a',.94,1],1),
- it('neon','0','Éteint',null),it('neon','w','Blanc','#ffffff',0),it('neon','b','Bleu','#1f6bff',1),it('neon','r','Rouge','#ff2413',0),it('neon','g','Vert','#22ff55',1),it('neon','v','Violet','#9a2bff',1),it('neon','o','Orange','#ff8a12',0),it('neon','p','Rose','#ff3fa4',1),it('neon','x','Arc-en-ciel','x',3),
- it('smk','0','Blanche',null),it('smk','r','Rouge','#e0281e',0),it('smk','b','Bleue','#2a78ff',0),it('smk','y','Jaune','#ffc81f',0),it('smk','v','Violette','#9440ff',1),it('smk','g','Verte','#2fce5a',1),it('smk','k','Noire','#1c1c1e',1),it('smk','x','Arc-en-ciel','x',2),
+ it('win','std','D’origine',null),it('win','cl','Claires',['#0a0e10',.2]),it('win','dk','Fumées',['#050607',.82]),it('win','bl','Miroir bleu',['#2f6bd8',.93,1],1),it('win','or','Miroir or',['#d9a441',.95,1],2),it('win','ve','Miroir vert',['#2fae6a',.94,1],1),it('win','vi','Miroir violet',['#7a3bd8',.94,1],2),it('win','ro','Miroir rubis',['#d0304a',.94,1],1),
+ it('neon','0','Éteint',null),it('neon','w','Blanc','#ffffff',0),it('neon','b','Bleu','#1f6bff',1),it('neon','r','Rouge','#ff2413',0),it('neon','g','Vert','#22ff55',1),it('neon','v','Violet','#9a2bff',1),it('neon','o','Orange','#ff8a12',0),it('neon','p','Rose','#ff3fa4',1),it('neon','c','Turquoise','#19e6d2',1),it('neon','d','Or','#ffc531',2),it('neon','x','Arc-en-ciel','x',3),
+ it('smk','0','Blanche',null),it('smk','r','Rouge','#e0281e',0),it('smk','b','Bleue','#2a78ff',0),it('smk','y','Jaune','#ffc81f',0),it('smk','v','Violette','#9440ff',1),it('smk','g','Verte','#2fce5a',1),it('smk','k','Noire','#1c1c1e',1),it('smk','o','Orange','#ff7a1a',1),it('smk','p','Rose','#ff62b8',1),it('smk','d','Dorée','#e8b94a',2),it('smk','x','Arc-en-ciel','x',2),
  it('rimf','0','D’origine',null),it('rimf','sat','Satinées','sat',0),it('rimf','chr','Chromées','chr',1),it('rimf','or','Or poli','or',2)];
 export const IT=Object.fromEntries(ITEMS.map(i=>[i.id,i])),byKind=k=>ITEMS.filter(i=>i.k===k),itemPrice=i=>i.r===undefined?0:PRICE[i.r];
 export const PI=Object.fromEntries(CARS.map(c=>[c.id,spec(c).pi])),carPrice=id=>Math.round(120*(PI[id]/100)**3/500)*500;
@@ -32,7 +32,7 @@ export const sample=(b,r=Math.random)=>draw(pick(BOX[b].t,r),r);
 export const owns=(S,id)=>S.own.includes(id),hasIt=(S,i)=>i.r===undefined||!!S.inv[i.id];
 // donne le gain ; un double est converti en crédits (35 % du prix)
 export function give(S,g){const o={...g};if(g.cr)S.cr+=g.cr;else if(g.box)S.boxes[g.box]=(S.boxes[g.box]||0)+1;else if(g.car){if(owns(S,g.car)){o.dup=Math.round(carPrice(g.car)*.35);S.cr+=o.dup}else S.own.push(g.car)}else if(g.it){if(S.inv[g.it]){o.dup=Math.round(itemPrice(IT[g.it])*.35);S.cr+=o.dup}else S.inv[g.it]=1}return o}
-export function openBox(S,b,r=Math.random){const B=BOX[b];if(S.boxes[b]>0)S.boxes[b]--;else if(S.cr>=B.cost)S.cr-=B.cost;else return null;let t=B.t;const n=(S.pity[b]||0)+1;if(B.pity&&n>=B.pity)t=t.filter(e=>e.car);const g=draw(pick(t,r),r);if(B.pity)S.pity[b]=g.car?0:n;return give(S,g)}
+export function openBox(S,b,r=Math.random){const B=BOX[b];if(S.boxes[b]>0)S.boxes[b]--;else if(S.cr>=B.cost)S.cr-=B.cost;else return null;(S.st??={}).box=(S.st.box||0)+1;let t=B.t;const n=(S.pity[b]||0)+1;if(B.pity&&n>=B.pity)t=t.filter(e=>e.car);const g=draw(pick(t,r),r);if(B.pity)S.pity[b]=g.car?0:n;return give(S,g)}
 // roue du jour
 export const WHEEL=[{p:28,cr:2000},{p:18,box:'atelier'},{p:22,cr:5000},{p:7,rit:1},{p:12,cr:10000},{p:8,box:'import'},{p:3,cr:25000},{p:2,box:'prestige'}];
 export const wlabel=e=>e.cr?`${e.cr.toLocaleString('fr-FR')} CR`:e.rit!==undefined?'Objet rare':BOX[e.box].n;
@@ -41,11 +41,15 @@ export function spin(S,r=Math.random){day(S);if(S.day.spun)return null;const e=p
 // missions : trois par jour, les mêmes pour toute la journée
 export const MIS={race:['Terminer {n} courses',2,4000],win:['Gagner {n} course',1,6000],km:['Rouler {n} km',15,4000],clean:['Réussir {n} secteurs propres',12,4500],radar:['Passer {n} radars',5,3500],drift:['Gagner {n} CR en drift',3000,4500],story:['Réussir {n} épreuve d’histoire',1,6000],lap:['Boucler {n} tours libres',2,4000]};
 export function day(S){const d=today();if(S.day?.d!==d){const L=Object.keys(MIS);let s=d%2147483647;const m=[];while(m.length<3){s=s*48271%2147483647;m.push(L.splice(s%L.length,1)[0])}S.day={d,spun:0,m:m.map(k=>({k,n:0})),all:0}}return S.day}
-export function mission(S,k,n=1){const q=day(S).m.find(m=>m.k===k);if(q&&!q.got)q.n=Math.min(MIS[k][1],q.n+n)}
+// voitures de puissance voisine
+export const near=id=>CARS.filter(c=>c.id!==id&&!c.open===!CARS.find(q=>q.id===id).open).sort((a,b)=>Math.abs(PI[a.id]-PI[id])-Math.abs(PI[b.id]-PI[id])).slice(0,4).map(c=>c.id);
+export function mission(S,k,n=1){(S.st??={})[k]=(S.st[k]||0)+n;const q=day(S).m.find(m=>m.k===k);if(q&&!q.got)q.n=Math.min(MIS[k][1],q.n+n)}
 export const ready=S=>day(S).m.filter(m=>!m.got&&m.n>=MIS[m.k][1]).length;
 export function claim(S,i){const q=day(S).m[i];if(!q||q.got||q.n<MIS[q.k][1])return null;q.got=1;S.cr+=MIS[q.k][2];const all=S.day.m.every(m=>m.got)&&!S.day.all;if(all){S.day.all=1;give(S,{box:'atelier'})}return{cr:MIS[q.k][2],all}}
 // niveaux : une récompense à chaque passage
-export const need=l=>800+l*250,lvGift=l=>l%10===0?'prestige':l%5===0?'import':'atelier';
-export function xp(S,n){S.xp+=Math.round(n);const up=[];while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;const b=lvGift(S.lv);give(S,{box:b});up.push([S.lv,b])}return up}
+// certains niveaux offrent une voiture
+export const LVC={3:'z240',6:'fiat500',9:'rx7',12:'charger',16:'sl300',20:'gt3',25:'camaro70',30:'gallardo',36:'amggt',42:'p1',50:'noire'};
+export const need=l=>Math.min(6000,700+l*170),lvGift=l=>l%10===0?'prestige':l%5===0?'import':'atelier';
+export function xp(S,n){S.xp+=Math.round(n);const up=[];while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;const b=lvGift(S.lv);give(S,{box:b});const c=LVC[S.lv];if(c)give(S,{car:c});up.push([S.lv,b,c])}return up}
 // ancienne sauvegarde : on garde toutes les voitures déjà disponibles, plus celles déjà utilisées
 export function migrate(S,old){if(!Array.isArray(S.own)){S.own=old?CARS.slice(0,23).map(c=>c.id):[...START];const c=CARS[S.car];if(old){if(c)S.own.push(c.id);for(const id in S.cars){const k=S.cars[id];if(PI[id]&&(k.paint||k.rim||k.fin||Object.keys(k.up||{}).length))S.own.push(id)}}S.own=[...new Set(S.own)];S.boxes={atelier:2,import:1};S.gift=1}for(const k of['inv','boxes','pity'])if(!S[k]||typeof S[k]!=='object')S[k]={};S.xp=+S.xp||0;S.lv=+S.lv||1;S.own=S.own.filter(id=>PI[id]);day(S);return S}
