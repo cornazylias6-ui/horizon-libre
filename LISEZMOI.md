@@ -21,3 +21,8 @@ Nissan Skyline R34 : Lexyc16 · Toyota Supra : Martin Trafas · Porsche 930 : Li
 - `manifest.webmanifest`, `sw.js`, `js/app.js`, `icone-*.png` : installation sur l'écran d'accueil, jeu hors connexion, transfert de partie. Actifs seulement sur un vrai site, pas dans claude.ai.
 - Avant chaque mise en ligne : `python3 outils/liste.py`. Les téléphones voient la nouvelle version et ne reprennent que les fichiers changés.
 - Relief des voitures : ombrage des creux calculé d'avance, rangé dans l'attribut `_AO` des modèles.
+
+## Conduite, thème et vue intérieure
+- `js/pilote.js` : nouvelle conduite (trajectoire + angle de glisse). `physics.js` ne sert plus qu'au style Simulation.
+- `js/cockpit.js` : vue intérieure. Table `VOL` = position du volant réel de chaque modèle ; sans elle, un poste de conduite est construit.
+- 84 voitures, 20 chapitres (90 épreuves), 34 duels. Les auteurs des modèles sont crédités dans le jeu (licence CC-BY).
