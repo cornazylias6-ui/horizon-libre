@@ -1,6 +1,6 @@
 // Manette (API Gamepad), tactile et clavier réunis dans un seul état.
 export const I={thr:0,brk:0,steer:0,hb:false,lookX:0,lookY:0,pad:null,touch:false,mode:'touch',dead:.1,sens:1,vib:true,press:new Set(),held:new Set()};
-const N=['a','b','x','y','lb','rb','lt','rt','select','start','l3','r3','up','down','left','right'],keys={},T={steer:0,thr:0,brk:0,hb:0,l:0,r:0,tilt:0};let prev={},rep={},ks=0,pt=0,pb=0;
+const N=['a','b','x','y','lb','rb','lt','rt','select','start','l3','r3','up','down','left','right'],keys={},T={steer:0,thr:0,brk:0,hb:0,l:0,r:0,tilt:0};let prev={},rep={},ks=0,ts=0,pt=0,pb=0;
 // pédale au doigt ou au clavier : montée progressive, relâchement rapide
 const ramp=(p,v,up,dn,dt)=>p+Math.max(-dt*dn,Math.min(dt*up,v-p));
 const KM={Space:'hb',KeyC:'rb',KeyR:'y',KeyF:'up',KeyH:'lb',KeyG:'right',Escape:'start',KeyE:'b',KeyQ:'x',Enter:'a',Backspace:'b'};
@@ -21,8 +21,8 @@ export const isPS=()=>/dual|playstation|054c|sony|ps[345]/i.test(I.pad?.id||'');
 export const glyph=k=>(isPS()?{a:'✕',b:'○',x:'□',y:'△',lb:'L1',rb:'R1',lt:'L2',rt:'R2',start:'Options',select:'Create'}:{a:'A',b:'B',x:'X',y:'Y',lb:'LB',rb:'RB',lt:'LT',rt:'RT',start:'Menu',select:'View'})[k]||k;
 export function poll(dt){I.press.clear();I.held.clear();let gp=null;try{for(const g of navigator.getGamepads?.()||[])if(g&&g.connected&&(!gp||g.mapping==='standard'))gp=g}catch{}
  const was=!!I.pad;I.pad=gp;I.lost=was&&!gp;I.found=!was&&!!gp;
- const kL=keys.KeyA||keys.ArrowLeft||T.l,kR=keys.KeyD||keys.ArrowRight||T.r,kt=(kL?1:0)-(kR?1:0);ks+=Math.max(-dt*8,Math.min(dt*8,kt-ks));
- pt=ramp(pt,Math.max(T.thr,keys.KeyW||keys.ArrowUp?1:0),3.2,7,dt);pb=ramp(pb,Math.max(T.brk,keys.KeyS||keys.ArrowDown?1:0),5,7,dt);let thr=pt,brk=pb,st=T.steer||ks||T.tilt,hb=!!(T.hb||keys.Space);I.lookX=I.lookY=0;
+ const kL=keys.KeyA||keys.ArrowLeft||T.l,kR=keys.KeyD||keys.ArrowRight||T.r,kt=(kL?1:0)-(kR?1:0);ks+=Math.max(-dt*(kt&&kt*ks>=0?3.4:9),Math.min(dt*(kt&&kt*ks>=0?3.4:9),kt-ks));
+ pt=ramp(pt,Math.max(T.thr,keys.KeyW||keys.ArrowUp?1:0),3.2,7,dt);pb=ramp(pb,Math.max(T.brk,keys.KeyS||keys.ArrowDown?1:0),5,7,dt);let thr=pt,brk=pb,st=(ts+=Math.max(-dt*9,Math.min(dt*9,T.steer-ts)))||ks||T.tilt,hb=!!(T.hb||keys.Space);I.lookX=I.lookY=0;
  for(const c of I.kq||[]){const k=KM[c];if(k&&k!=='hb')I.press.add(k);const nav={ArrowUp:'nup',ArrowDown:'ndown',ArrowLeft:'nleft',ArrowRight:'nright'}[c];if(nav)I.press.add(nav)}I.kq=[];if(keys.KeyR)I.held.add('y');
  if(gp){const now={};gp.buttons.forEach((b,i)=>{const n=N[i];if(!n)return;const on=b.pressed||b.value>.5;now[n]=on;if(on)I.held.add(n);if(on&&!prev[n]){I.press.add(n);I.mode='pad'}});
   const x=dz(gp.axes[0]||0),y=gp.axes[1]||0;if(Math.abs(x)>.25)I.mode='pad';const t=performance.now();

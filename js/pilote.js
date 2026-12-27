@@ -15,7 +15,7 @@ export class Car extends Sim{
   const h=[0,0,0,0];for(let i=0;i<4;i++){const q=Wh[i],a=(q.f?.5:-.5)*s.wb,b=q.s*s.tr/2,x=this.x+fx*a+lx*b,z=this.z+fz*a+lz*b;let y=w.height(x,z);q.kb=0;if(g.kerb){const la=Math.abs(g.lat+(x-this.P[0])*g.tz-(z-this.P[2])*g.tx)-g.kerb;if(la>-.2&&la<1.2){y+=.028+.012*Math.sin((x*g.tx+z*g.tz)*5.2);q.kb=1}}if(!g.road&&sp>2)y+=(Math.sin(x*1.3+z*.8)+Math.sin(x*.55-z*1.6))*.011*(1-rd);h[i]=q.gy=y;q.gx=x;q.gz=z;q.road=g.road}
   const hm=(h[0]+h[1]+h[2]+h[3])/4,gp=Math.atan((h[0]+h[1]-h[2]-h[3])/2/s.wb),gr=Math.atan(((Wh[0].s>0?1:-1)*(h[0]-h[1])+(Wh[2].s>0?1:-1)*(h[2]-h[3]))/2/s.tr);if(this.gp==null){this.gp=gp;this.gr=gr}
   // hauteur : la voiture colle à la route, et ne décolle que sur une vraie bosse
-  const vy=this.vy-20*dt,yf=this.yy+vy*dt;this.air=yf>hm+.13;if(yf<=hm){const ng=cl((hm-this.yy)/dt,-14,14);if(this.vy<-4)this.kick=Math.min(1,-this.vy/12);this.vy+=(ng-this.vy)*Math.min(1,dt*20);this.yy=hm}else{this.vy=vy;this.yy=yf}
+  const vy=this.vy-20*dt,yf=this.yy+vy*dt;this.air=yf>hm+.13;if(yf<=hm){const ng=cl(u*(h[0]+h[1]-h[2]-h[3])/2/s.wb,-14,14);if(this.vy<-4)this.kick=Math.min(1,-this.vy/12);this.vy+=(ng-this.vy)*Math.min(1,dt*20);this.yy=hm}else{this.vy=vy;this.yy=yf}
   const kp=Math.min(1,dt*(this.air?1.5:16));this.gp+=(gp-this.gp)*kp;this.gr+=(gr-this.gr)*kp;
   // pédales et marche arrière
   let thr=inp.thr,brk=inp.brk;if(this.gear===-1||u<.6&&brk>.1&&thr<.1){if(u<.6&&brk>.05){thr=brk;brk=0;this.gear=-1}else if(thr>.05||u>.6){if(u<-.5&&sp<14){brk=Math.max(thr,brk);thr=0}else this.gear=1}}
@@ -36,21 +36,21 @@ export class Car extends Sim{
    u+=(dr+slope*(park?0:1))*dt;const b=(bd+.12+soft*.3)*dt;u=Math.abs(u)<=b?0:u-Math.sign(u)*b;v*=Math.exp(-9*dt);if(park){u*=.9}const kT=st*Math.min(1/RMIN,A/Math.max(1,u*u));r+=cl(kT*u-r,-9*dt,9*dt);yaw+=r*dt;const a=Math.sin(yaw),c=Math.cos(yaw);vx=a*u+c*v;vz=c*u-a*v;this.aq=r*u;this.beta=0;this.dr=0;ax=dr-bd;sp=Math.abs(u)}
   else{let chi=Math.atan2(vx,vz),be=wr(chi-yaw);
    // glisse voulue : frein + volant (léger), frein à main (franc), gaz + volant en style drift (grand angle)
-   const ws=cl((sp-7)/6,0,1),ok=hu&&(g.road||drift)&&!this.air;const go=!ok?0:Math.max(cl((brk*as-.2)/.5,0,1)*(drift?1:.75),inp.hb?cl((as-.1)/.3,0,1):0,drift?cl((as-.3)/.35,0,1)*cl((Math.max(thr,brk)-.15)/.4,0,1):cl((as-.7)/.3,0,1)*cl((thr-.6)/.3,0,1)*(fr<.5?.42:fr<1?.26:0)*cl((34-sp)/14,0,1))*ws;
+   const ws=cl((sp-7)/6,0,1),ok=hu&&(g.road||drift)&&!this.air;const go=!ok?0:Math.max(cl((brk*as-.2)/.5,0,1)*(drift?1:.75),inp.hb?cl((as-.1)/.3,0,1):0,drift?cl((as-.3)/.35,0,1)*cl((Math.max(thr,brk)-.15)/.4,0,1):0)*ws;
    if(go>.05&&sg&&(this.dr<.15||!this.dsg))this.dsg=sg;const same=sg===this.dsg,hold=drift&&sp>8&&this.dr>.2&&thr>.35&&same&&as>.15,t=same?go:0;this.dr+=cl(Math.max(t,hold?this.dr:0)-this.dr,-(same?2.6:3.6)*dt,3.6*dt);this.hb0+=((inp.hb?1:hold?this.hb0:0)-this.hb0)*Math.min(1,dt*3.5);
-   const D=this.dr,bT=-(this.dsg||0)*D*(drift?.15+.47*as:.05+.12*as+.3*this.hb0)-(1-D)*(hu?.105:.05)*this.aq/A;
+   const D=this.dr,bT=-(this.dsg||0)*D*(drift?.15+.47*as:.05+.12*as+.3*this.hb0)-(1-D)*(hu?.06:.05)*this.aq/A;
    // trajectoire
-   const kT=st*Math.min(sp*sp/RMIN,A),da=kT-this.aq,sl=A*(hu?da*this.aq<0?9:6:9)*dt;this.aq+=cl(da*Math.min(1,dt*(hu?17:16)),-sl,sl);this.aq=cl(this.aq,-A,A);let cd=this.air?0:this.aq/sp;
+   const kT=st*Math.min(sp*sp/RMIN,A),da=kT-this.aq,sl=A*(hu?da*this.aq<0?9:6:9)*dt;this.aq+=cl(da*Math.min(1,dt*(hu?(da*this.aq<0?15:cl(15-sp*.11,8.5,14)):16)),-sl,sl);this.aq=cl(this.aq,-A,A);let cd=this.air?0:this.aq/sp;
    // après un choc, les pneus ramènent la voiture dans son axe au lieu de la laisser pivoter
    this.kn=Math.max(0,this.kn-dt);let kb=hu?8:5.5,cf=0;const er=wr(be-bT);if(this.kn>0&&Math.abs(er)<.5){cf=-er*8;kb=.8}
-   const rT=cd+(this.air?0:cl(er,-.62,.62)*kb+(Math.abs(er)>.9?Math.sign(er)*1.2:0));r+=cl(rT-r,-24*dt,24*dt);if(this.air)r*=.995;
+   const rT=cd+(this.air?0:cl(er,-.62,.62)*kb+(Math.abs(er)>.9?Math.sign(er)*1.2:0));{const ya=hu&&!D&&Math.abs(er)<.3?14:24;r+=cl(rT-r,-ya*dt,ya*dt)};if(this.air)r*=.995;
    const ab=Math.abs(be),ov=Math.max(0,ab-Math.abs(bT)-.15),scr=Math.min(A*.75,ov*A*1.1+ab*A*(drift?.16:.3)*D);
    const f=(d0?0:dr*Math.cos(Math.min(ab,1.2)))+slope-bd-drag-soft-.12-scr;sp=Math.max(0,sp+f*dt);ax=(d0?0:dr)-bd;chi+=(cd+cf)*dt;yaw+=r*dt;vx=Math.sin(chi)*sp;vz=Math.cos(chi)*sp;be=wr(chi-yaw);this.beta=sp>4&&Math.abs(be)<1.6?be:0;this.scr=ab}
   this.V[0]=vx;this.V[2]=vz;this.V[1]=this.vy;this.W[0]=this.W[2]=0;this.W[1]=r;this.dem=dem;this.esp=0;
   // roues avant : angle visible, elles pointent là où la voiture va
-  const sv=cl(Math.atan(s.wb*r/Math.max(sp,2.5))*(rev?-1:1)*(sp<3.2?1:.9)+this.beta*(this.dr>.05?.95:.6)+(sp<3.2?st*.35:st*(hu?.16:.05)),-.62,.62);this.steer+=(sv-this.steer)*Math.min(1,dt*14);
+  const sv=cl(Math.atan(s.wb*r/Math.max(sp,2.5))*(rev?-1:1)*(sp<3.2?1:.9)+this.beta*(this.dr>.05?.95:.6)+(sp<3.2?st*.35:st*(hu?.12:.05)),-.62,.62);this.steer+=(sv-this.steer)*Math.min(1,dt*14);
   const kf=Math.min(1,dt*10);this.ax+=(cl(ax,-22,16)-this.ax)*kf;this.ay+=((this.air?0:this.aq)-this.ay)*kf;
-  this.P[0]+=vx*dt;this.P[2]+=vz*dt;this.put(yaw);this.collide(dt);
+  this.P[0]+=vx*dt;this.P[2]+=vz*dt;/* la pente parcourue pendant ce pas : sans elle, la voiture s'enfonce en montée */if(!this.air)this.yy+=(vx*fx+vz*fz)*dt*(h[0]+h[1]-h[2]-h[3])/2/s.wb;this.put(yaw);this.collide(dt);
   // roues : rotation, traces, bruit
   const sb=Math.max(0,Math.abs(this.beta)-.07)*13,lk=brk>.95&&sp>9?.25:0;for(let i=0;i<4;i++){const q=Wh[i],pl=(q.f?1:-1)*s.wb/2*Math.sin(this.gp)+q.s*s.tr/2*Math.sin(this.gr);q.c=DROOP+(this.air?-.05:cl(h[i]-hm-pl,-.05,.07));q.N=this.air?0:q.N0||m*G/4;const om=(inp.hb&&!q.f&&sp>2)?0:u/s.r+(!q.f||fr?this.spin*18*(rev?-1:1):0);q.om=om;q.ang=(q.ang+om*dt)%6283.185;q.sl=this.air?0:Math.max(sb*(q.f?.72:1),dem*1.15+trail*.3+lk,(q.f?0:this.spin*2.6),inp.hb&&!q.f&&sp>3?2.8:0);q.a=q.sl*.09;q.k=0;q.T=80}
   this.slipF=Wh[0].a;this.slipR=Wh[2].a;this.over=0}
