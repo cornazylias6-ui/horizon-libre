@@ -1,7 +1,7 @@
 # écrit fichiers.json : liste des fichiers lourds avec taille et empreinte, pour le téléchargement complet
 import hashlib,json,os
 r=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');L=[]
-for d in('cars','img','maps','snd'):
+for d in('cars','img','maps','snd','musique'):
     for p,_,fs in os.walk(os.path.join(r,d)):
         for f in sorted(fs):
             q=os.path.join(p,f);b=open(q,'rb').read();L.append([os.path.relpath(q,r).replace(os.sep,'/'),len(b),hashlib.sha1(b).hexdigest()[:10]])
