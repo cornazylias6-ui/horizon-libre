@@ -21,7 +21,7 @@ export class Car extends Sim{
   let thr=inp.thr,brk=inp.brk;if(this.gear===-1||u<.6&&brk>.1&&thr<.1){if(u<.6&&brk>.05){thr=brk;brk=0;this.gear=-1}else if(thr>.05||u>.6){if(u<-.5&&sp<14){brk=Math.max(thr,brk);thr=0}else this.gear=1}}
   this.thr=thr;this.braking=brk>.05;const rev=this.gear===-1,park=thr<.03&&brk<.05&&sp<.6,st=cl(inp.steer,-1,1),as=Math.abs(st),sg=Math.sign(st);
   // adhérence : latérale en m/s²
-  const wet=w.wet?(s.dirt?.88:.82):1,mu=s.mu*ROAD*(rd+(1-rd)*Math.min(1,.8*(s.dirt||1)))*wet*(g.road?w.map?.grip||1:1);this.mu0=mu;
+  const wet=1-(s.dirt?.12:.18)*(w.wk??(w.wet?1:0)),mu=s.mu*ROAD*(rd+(1-rd)*Math.min(1,.8*(s.dirt||1)))*wet*(g.road?w.map?.grip||1:1);this.mu0=mu;
   const gl0=cl(G*(this.n[0]*lx+this.n[2]*lz),-6,6);this.gl=(this.gl||0)+(gl0-(this.gl||0))*Math.min(1,dt*6);const bk=Math.abs(this.gl)<.35?0:this.gl*Math.sign(st||this.aq||1);
   /* mêmes pneus, mêmes freins, même moteur pour le joueur et les rivaux : gk est repris de la voiture du joueur */const gk=hu?this.gk=drift?1.7:simu?1.58:this.assist?2.02:1.8:this.gk||2.02,trail=Math.min(1,Math.max(brk,inp.hb?.8:0)*as*1.5),A=mu*G*gk*(1+.16*trail)+u*u*(s.aero||.32)*mu/m*.95+Math.max(-1.5,bk*1.35),AB=mu*G*1.42+Math.min(9,u*u*(s.aero||.32)*mu/m*.8);
   const km=this.km=Math.min(1/RMIN,A/Math.max(1,sp*sp));this.lim=Math.atan(s.wb*km);
