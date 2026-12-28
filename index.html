@@ -225,7 +225,7 @@ body.ci #hud>:not(#it):not(#pz):not(#cash){opacity:0!important;pointer-events:no
 .row button:not(:has(small)):not(:has(img)):not(:has(i)){text-align:center;padding:7px 10px}.row#pr button{white-space:nowrap;font-size:13.5px}
 #thumbs{-webkit-mask:linear-gradient(90deg,#0000,#000 14px calc(100% - 14px),#0000);mask:linear-gradient(90deg,#0000,#000 14px calc(100% - 14px),#0000)}
 #nav button{border-radius:99px}.touch .nav button:focus:not(:focus-visible){outline:none}
-@media(orientation:portrait){#view .foot .ar{width:36px;min-width:36px;height:44px;border-radius:99px}#thumbs{flex:1 1 0;min-width:0;max-width:calc(100% - 92px)}}
+@media(orientation:portrait){#view .foot .ar{width:36px;min-width:36px;height:44px;border-radius:99px}#thumbs{flex:0 0 calc(100% - 92px);min-width:0;max-width:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head>
 <body class="touch"><canvas id="c"></canvas>
