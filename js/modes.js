@@ -39,7 +39,9 @@ export const pts=S=>CUPS.filter(c=>stars(S,'cup_'+c.id)>0).length;
 // catégorie de chaque chapitre de l'histoire : celle de la plupart de ses voitures
 const CS={Compacte:'c1',Japonaise:'c2',Classique:'c4',Rallye:'c3','Tout-terrain':'c14','Muscle car':'c5',Sportive:'c6',Supercar:'c8',Hypercar:'c10','Formule 1':'c11',Endurance:'c15'};
 export const chSer=STORY.map(c=>{const n={};for(const id of c.cars){const k=/^(nascar|monte|mustcup)$/.test(id)?'c13':CS[CARS.find(q=>q.id===id).cat]||'c8';n[k]=(n[k]||0)+1}const k=/ovale|triovale|speedway/.test(c.ev[0].map)?'c13':Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return SERIES.find(r=>r.id===k)});
-export const serOpen=(S,r)=>pts(S)>=LIC[r.lic][1]||STORY.some((c,i)=>chSer[i]===r&&c.ev.every(e=>stars(S,e.id)));
+export const serOpen=(S,r)=>pts(S)>=LIC[r.lic][1]||STORY.some((c,i)=>chSer[i]===r&&c.ev.every(e=>stars(S,e.id)))||!!S.ca?.his?.some(h=>CSER[h.ch]===r.id);
+// une saison de carrière terminée ouvre la catégorie du même genre
+const CSER={comp:'c1',clas:'c4',tour:'c2',raln:'c3',gts:'c6',stock:'c13',ralm:'c3',gt:'c8',end:'c15',f1:'c11'};
 export function cupOpen(S,c){if(!c.ser)return pts(S)>=OPENS[c.id];return serOpen(S,c.ser)&&(!c.step||stars(S,'cup_'+c.ser.cups[c.step-1].id)>0)}
 export const cupWhy=(S,c)=>!c.ser?`${OPENS[c.id]} podiums en championnat`:!serOpen(S,c.ser)?`Licence ${LIC[c.ser.lic][0]}`:`Podium en ${c.ser.cups[c.step-1].n.split(' ')[0]}`;
 // prochaine étape à courir dans une catégorie
@@ -141,7 +143,7 @@ export const PAN=10;export const panels=id=>{let s=0;for(const c of id)s=(s*31+c
 // ----- trophées : paliers permanents -----
 const nS=S=>ALL.reduce((a,e)=>a+stars(S,e.id),0),dS=S=>Object.values(DEF).filter(e=>e.mode==='defi').reduce((a,e)=>a+stars(S,e.id),0),T=(id,n,d,v,t)=>({id,n,d,v,t});
 export const TRO=[
- T('st','Raconte-moi une histoire','Étoiles gagnées en histoire',nS,[10,40,90,150,200]),T('ch','Vainqueur de finales','Finales d’histoire gagnées',S=>ALL.filter(e=>e.boss&&stars(S,e.id)).length,[1,4,8,12,18]),
+ T('st','Pilote de métier','Points marqués en carrière',S=>nS(S)+(S.ca?.st?.pts||0),[10,40,90,150,200]),T('ch','Vainqueur né','Victoires en carrière',S=>ALL.filter(e=>e.boss&&stars(S,e.id)).length+(S.ca?.st?.vic||0),[1,4,8,12,18]),
  T('du','Trousseau de clés','Voitures gagnées en duel',S=>DUELS.filter(e=>stars(S,e.id)).length,[1,5,12,28,50]),T('cu','Armoire à coupes','Championnats gagnés',S=>CUPS.filter(c=>stars(S,'cup_'+c.id)>2).length,[1,4,10,20,36]),
  T('de','Chasseur d’étoiles','Étoiles gagnées en défis',dS,[5,20,50,100,150]),T('jo','Rendez-vous quotidien','Défis du jour réussis',S=>S.st?.jour||0,[1,5,15,30,60]),
  T('pa','Œil de lynx','Panneaux trouvés',S=>Object.values(S.pan||{}).reduce((a,l)=>a+l.length,0),[5,25,60,120,200]),T('ow','Collectionneur','Voitures dans ton garage',S=>S.own.length,[12,20,35,50,CARS.length]),

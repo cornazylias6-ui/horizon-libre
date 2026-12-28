@@ -28,13 +28,7 @@ Nissan Skyline R34 : Lexyc16 · Toyota Supra : Martin Trafas · Porsche 930 : Li
 - `js/cockpit.js` : vue intérieure. Table `VOL` = position du volant réel de chaque modèle ; sans elle, un poste de conduite est construit.
 - 84 voitures, 20 chapitres (90 épreuves), 34 duels. Les auteurs des modèles sont crédités dans le jeu (licence CC-BY).
 
-## Boue, néons et neige : 23 voitures et 3 cartes
-- Toyota GR Supra par thelightning, Nissan Skyline 2000 GT-R par Marc Ed, Suzuki Swift par Casacade Models, Honda e Advance par Xlay3D, Triumph TR6 par Alexios Apokaukos, Volkswagen Coccinelle par Angelos Gkanias, Mitsubishi Lancer Evolution IX par Benit Kibabu, Ford F-150 Baja par moto man 135, Pontiac Firebird Trans Am par everhard, Shelby Mustang GT500 par SamanED, Chevrolet Impala par YuiAline, Lamborghini Sián FKP 37 par Hari, Hennessey Venom F5 par Casacade Models, Alfa Romeo 6C Concept par Max Hordin, Mercedes-Benz Vision Duet par Lujie Huang, Ferrari 488 Pista par Tiaan Pretorius, Mercedes-Benz SLR McLaren par IPfuentes, Lexus LC 500 Widebody par Socksthecat, BMW M2 M Performance par Manuel Contento, Jeep Cherokee Trackhawk par David_Holiday, Toyota Hilux par David_Holiday, Red Bull F1 RB16 par formula models maker, Tyrrell P34 à six roues par ANC (Sketchfab, CC BY 4.0, modèles allégés et réorganisés).
-- Cartes : Le bourbier (rallye, boue et sauts), Nuit de Tokyo, Col du Stelvio. 107 voitures, 21 chapitres (95 épreuves), 47 duels.
-- Image en 1080p par défaut, réglable dans Pause, Qualité d’image.
-
-## Deuxième dépôt, scénarios et endurance
-- 125 voitures, 30 cartes, 23 chapitres (105 épreuves), 65 duels, 150 zones de balade. Porsche Taycan par David_Holiday, Audi RS 6 par mexiflush, Pontiac GTO 1965 par A Rem, Koenigsegg Jesko par Endercraft17, Lamborghini Diablo par Samantha Smith, Nissan 180SX par autoNgraphic, Aston Martin Valkyrie par Jojoking0611, Lamborghini Huracán par SDC PERFORMANCE™️, Renault 5 Turbo par Alex, Audi TT RS par SINNIK, Porsche 718 Cayman GT4 par ZRA Performance. Voitures ajoutées : Mazda RX-8 par buckygaming2019, Renault Clio par Sxi.Sai, BMW M3 E36 par Martin Trafas, Lotus Elise par Stéphane Agullo, Citroën DS 19 par Jitske Bauwens, Ford GT40 par Harish Ganesh, Audi R18 par Godheim (Sketchfab, CC BY 4.0, modèles allégés et réorganisés).
-- Cartes ajoutées : Paris la nuit (`js/paris.js`), Touge d’Izu et Circuit des 24 Heures (`js/montagne.js`).
-- `js/scenes.js` : les scénarios. `js/endur.js` : usure des pneus et arrêt au stand.
-- `js/pack.js` : fichiers lus dans le dépôt [horizon-libre-2](https://github.com/cornazylias6-ui/horizon-libre-2). S’il ne répond pas, le jeu prend ses versions légères. `outils/liste.py` attend les deux dépôts côte à côte.
+## Mode carrière, décors et thème sombre
+- `js/carriere.js` : dix championnats, écuries, pilotes, calendrier tournant sur les 30 maps, qualifications, sprints, spéciales, sponsors, développement, transferts. Tout est gardé dans `S.ca`. `js/carvue.js` : ses écrans.
+- `js/story.js` : anciennes épreuves. Elles ne sont plus dans le menu, mais la progression passée ouvre toujours les catégories et fixe le niveau de départ de la carrière.
+- `js/nature.js`, `cars/nat_*.glb`, `img/flore_c.webp` : rochers, troncs, plantes et mobilier de rue. Poly Haven (CC0), allégés.

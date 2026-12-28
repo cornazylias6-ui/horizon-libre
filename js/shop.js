@@ -39,7 +39,7 @@ export const wlabel=e=>e.cr?`${e.cr.toLocaleString('fr-FR')} CR`:e.rit!==undefin
 export const today=(d=new Date())=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
 export function spin(S,r=Math.random){day(S);if(S.day.spun)return null;const e=pick(WHEEL,r),i=WHEEL.indexOf(e);S.day.spun=1;return{i,g:give(S,e.cr?{cr:e.cr}:e.box?{box:e.box}:{it:one(ITEMS.filter(x=>x.r===e.rit),r).id})}}
 // missions : trois par jour, les mêmes pour toute la journée
-export const MIS={race:['Terminer {n} courses',2,4000],win:['Gagner {n} course',1,6000],km:['Rouler {n} km',15,4000],clean:['Réussir {n} secteurs propres',12,4500],radar:['Passer {n} radars',5,3500],drift:['Gagner {n} CR en drift',3000,4500],story:['Réussir {n} épreuve d’histoire',1,6000],lap:['Boucler {n} tours libres',2,4000]};
+export const MIS={race:['Terminer {n} courses',2,4000],win:['Gagner {n} course',1,6000],km:['Rouler {n} km',15,4000],clean:['Réussir {n} secteurs propres',12,4500],radar:['Passer {n} radars',5,3500],drift:['Gagner {n} CR en drift',3000,4500],story:['Terminer {n} épreuve de carrière',1,6000],lap:['Boucler {n} tours libres',2,4000]};
 export function day(S){const d=today();if(S.day?.d!==d){const L=Object.keys(MIS);let s=d%2147483647;const m=[];while(m.length<3){s=s*48271%2147483647;m.push(L.splice(s%L.length,1)[0])}S.day={d,spun:0,m:m.map(k=>({k,n:0})),all:0}}return S.day}
 // voitures de puissance voisine
 export const near=id=>CARS.filter(c=>c.id!==id&&!c.open===!CARS.find(q=>q.id===id).open).sort((a,b)=>Math.abs(PI[a.id]-PI[id])-Math.abs(PI[b.id]-PI[id])).slice(0,4).map(c=>c.id);
