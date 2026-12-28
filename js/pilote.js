@@ -37,7 +37,7 @@ export class Car extends Sim{
    u+=(dr+slope*(park?0:1))*dt;const b=(bd+.12+soft*.3)*dt;u=Math.abs(u)<=b?0:u-Math.sign(u)*b;v*=Math.exp(-9*dt);if(park){u*=.9}const kT=st*Math.min(1/RMIN,A/Math.max(1,u*u));r+=cl(kT*u-r,-9*dt,9*dt);yaw+=r*dt;const a=Math.sin(yaw),c=Math.cos(yaw);vx=a*u+c*v;vz=c*u-a*v;this.aq=r*u;this.beta=0;this.dr=0;ax=dr-bd;sp=Math.abs(u)}
   else{let chi=Math.atan2(vx,vz),be=wr(chi-yaw);
    // glisse voulue : frein + volant (léger), frein à main (franc), gaz + volant en style drift (grand angle)
-   const ws=cl((sp-7)/6,0,1),ok=hu&&(g.road||drift)&&!this.air;const go=!ok?0:Math.max(cl((brk*as-.2)/.5,0,1)*(drift?1:.75),inp.hb?cl((as-.1)/.3,0,1):0,drift?cl((as-.3)/.35,0,1)*cl((Math.max(thr,brk)-.15)/.4,0,1):0)*ws;
+   const ws=cl((sp-7)/6,0,1),ok=hu&&(g.road||drift)&&!this.air;const go=!ok?0:Math.max(cl(((inp.sl??brk*as)-.2)/.5,0,1)*(drift?1:.75),inp.hb?cl((as-.1)/.3,0,1):0,drift?cl((as-.3)/.35,0,1)*cl((Math.max(thr,brk)-.15)/.4,0,1):0)*ws;
    if(go>.05&&sg&&(this.dr<.15||!this.dsg))this.dsg=sg;const same=sg===this.dsg,hold=drift&&sp>8&&this.dr>.2&&thr>.35&&same&&as>.15,t=same?go:0;this.dr+=cl(Math.max(t,hold?this.dr:0)-this.dr,-(same?2.6:3.6)*dt,3.6*dt);this.hb0+=((inp.hb?1:hold?this.hb0:0)-this.hb0)*Math.min(1,dt*3.5);
    const fast=1-.6*cl((sp-24)/30,0,1),po=simu?cl(thr-.35,0,1)*cl((sp-6)/8,0,1)*cl((s.ch/m-.12)/.45,0,1)*(fr>=1?0:fr?.45:1)*fast*.17:0,D=this.dr,bT=-this.aq/A*po-(this.dsg||0)*D*(drift?(.15+.47*as)*fast:.05+.12*as+.3*this.hb0)-(1-D)*(hu?.06:.05)*this.aq/A;
    // trajectoire
