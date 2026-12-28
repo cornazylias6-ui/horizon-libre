@@ -95,6 +95,8 @@ const DT={jp:'soir',rocade:'nuit',baie:'soir',metropole:'nuit',dunes:'nuit',aren
 export const DEFIS=Object.keys(MAPS).map(id=>{const m=MAPS[id],t=DT[id]||'jour';return{map:id,ev:[
  mk(id,'chrono',{n:`Chrono · ${m.name}`,k:1.4,time:t,say:[[N,'Un tour. Plus tu es rapide, plus tu prends d’étoiles.']]}),
  ...(bank(id)?[]:[mk(id,'drift',{n:`Drift · ${m.name}`,full:1,lim:100,pts:4000,p2:9000,p3:16000,time:t,cr:4500,say:[[N,'Cent secondes pour marquer. Tiens la glisse : le multiplicateur monte jusqu’à cinq.']]})]),
+ mk(id,'elim',{n:`Élimination · ${m.name}`,arc:1,full:1,laps:99,every:20,sk:.9,time:t,cr:5000,near:1,say:[[N,'Dix voitures. Toutes les vingt secondes, les dernières sortent. Reste devant.']]}),
+ mk(id,'radar',{n:`Radars · ${m.name}`,arc:1,full:1,time:t,cr:4500,say:[[N,'Six radars sur un tour. Seule ta vitesse au passage compte : prends ton élan.']]}),
  mk(id,'survie',{n:`Course infinie · ${m.name}`,g1:8,g2:18,g3:30,time:t,laps:99,cr:4500,say:[[N,'Chaque portique te rend du temps, mais de moins en moins. Va le plus loin possible.']]})]}});
 export const DEF=Object.fromEntries([...DEFIS.flatMap(d=>d.ev),...DUELS].map(e=>[e.id,e]));
 // ----- défi du jour : le même pour toute la journée, voiture prêtée -----

@@ -21,16 +21,16 @@ export class Car extends Sim{
   let thr=inp.thr,brk=inp.brk;if(this.gear===-1||u<.6&&brk>.1&&thr<.1){if(u<.6&&brk>.05){thr=brk;brk=0;this.gear=-1}else if(thr>.05||u>.6){if(u<-.5&&sp<14){brk=Math.max(thr,brk);thr=0}else this.gear=1}}
   this.thr=thr;this.braking=brk>.05;const rev=this.gear===-1,park=thr<.03&&brk<.05&&sp<.6,st=cl(inp.steer,-1,1),as=Math.abs(st),sg=Math.sign(st);
   // adhérence : latérale en m/s²
-  const wet=w.wet?(s.dirt?.88:.82):1,mu=s.mu*ROAD*(rd+(1-rd)*Math.min(1,(hu?.8:.66)*(s.dirt||1)))*wet*(g.road?w.map?.grip||1:1);this.mu0=mu;
+  const wet=w.wet?(s.dirt?.88:.82):1,mu=s.mu*ROAD*(rd+(1-rd)*Math.min(1,.8*(s.dirt||1)))*wet*(g.road?w.map?.grip||1:1);this.mu0=mu;
   const gl0=cl(G*(this.n[0]*lx+this.n[2]*lz),-6,6);this.gl=(this.gl||0)+(gl0-(this.gl||0))*Math.min(1,dt*6);const bk=Math.abs(this.gl)<.35?0:this.gl*Math.sign(st||this.aq||1);
-  const trail=hu?Math.min(1,Math.max(brk,inp.hb?.8:0)*as*1.5):0,A=mu*G*(hu?drift?1.7:simu?1.58:this.assist?2.02:1.8:1.42)*(1+.16*trail)+u*u*(s.aero||.32)*mu/m*.95+Math.max(-1.5,bk*1.35),AB=mu*G*(hu?1.42:1.24)+Math.min(9,u*u*(s.aero||.32)*mu/m*.8);
+  /* mêmes pneus, mêmes freins, même moteur pour le joueur et les rivaux : gk est repris de la voiture du joueur */const gk=hu?this.gk=drift?1.7:simu?1.58:this.assist?2.02:1.8:this.gk||2.02,trail=Math.min(1,Math.max(brk,inp.hb?.8:0)*as*1.5),A=mu*G*gk*(1+.16*trail)+u*u*(s.aero||.32)*mu/m*.95+Math.max(-1.5,bk*1.35),AB=mu*G*1.42+Math.min(9,u*u*(s.aero||.32)*mu/m*.8);
   const km=this.km=Math.min(1/RMIN,A/Math.max(1,sp*sp));this.lim=Math.atan(s.wb*km);
   // moteur et boîte
   this.shiftT-=dt;const R=rev?-this.ratio[0]*.95:this.ratio[this.gear-1],bs=Math.abs(u)/s.r*30/Math.PI,cb=bs*Math.abs(R),low=(this.gear<2)&&cb<2600,rt=this.shiftT>0?Math.max(1000,this.rpm-dt*9000):Math.max(cb,900+thr*(low?2900:0));this.rpm+=(cl(rt,850,s.red*1.03)-this.rpm)*Math.min(1,dt*22);
   if(this.auto&&this.gear>0&&this.shiftT<=-.15&&!inp.hb){if(cb>s.red*(thr>.6?.95:.6)&&this.gear<s.gears)this.shift(1);else if(this.gear>1&&bs*this.ratio[this.gear-2]<s.red*(thr>.85?.78:.42))this.shift(-1)}
   if(s.turbo){const lag=s.year<1992?.55:s.year<2006?.32:.18,bt=cl((this.rpm-1700)/2100,0,1)*thr;this.bo+=(bt-this.bo)*Math.min(1,dt/(bt>this.bo?lag:.25))}
-  const dem=Math.min(1,Math.abs(this.aq)/A),fr=s.front||0,sh=fr>0&&fr<1?1:fr?.62:.7;let dr=this.shiftT>0?0:this.torque(this.rpm)*thr*Math.abs(R)*(hu?1.08:1.02)/s.r/m*(rev&&u<-11?0:1);const tl=(mu*G*1.15+u*u*(s.aero||.32)*mu/m)*sh*Math.sqrt(1-.5*dem*dem);this.spin=cl((dr-tl)/6,0,1)*(sp<18?1:0);dr=Math.min(dr,tl);if(this.air)dr=0;if(thr<.05&&sp>2)dr=-(.35+this.rpm/s.red*.5);if(rev)dr=-dr;
-  const slope=-G*Math.sin(this.gp),drag=this.drag*sp*sp/m*(1-this.draft),soft=(1-rd)*(1+sp*.045+(hu?Math.max(0,sp-24)*.16:0))/(s.dirt?1.8:1),bd=this.air?0:brk*Math.min(AB,s.brake*AB)*Math.sqrt(1-.22*dem*dem)+(inp.hb&&u>1?(drift?1.6:3.4):0);
+  const dem=Math.min(1,Math.abs(this.aq)/A),fr=s.front||0,sh=fr>0&&fr<1?1:fr?.62:.7;let dr=this.shiftT>0?0:this.torque(this.rpm)*thr*Math.abs(R)*1.08/s.r/m*(rev&&u<-11?0:1);const tl=(mu*G*1.15+u*u*(s.aero||.32)*mu/m)*sh*Math.sqrt(1-.5*dem*dem);this.spin=cl((dr-tl)/6,0,1)*(sp<18?1:0);dr=Math.min(dr,tl);if(this.air)dr=0;if(thr<.05&&sp>2)dr=-(.35+this.rpm/s.red*.5);if(rev)dr=-dr;
+  const slope=-G*Math.sin(this.gp),drag=this.drag*sp*sp/m*(1-this.draft),soft=(1-rd)*(1+sp*.045+Math.max(0,sp-24)*.16)/(s.dirt?1.8:1),bd=this.air?0:brk*Math.min(AB,s.brake*AB)*Math.sqrt(1-.22*dem*dem)+(inp.hb&&u>1?(drift?1.6:3.4):0);
   this.steerIn=st;let r=this.W[1],ax;const d0=u<0&&!rev;
   if(sp<3.2||u<1){// à l'arrêt, en marche arrière, ou renvoyé par un mur : la voiture garde son cap, elle ne pivote jamais vers son rebond// pas d'homme et marche arrière
    u+=(dr+slope*(park?0:1))*dt;const b=(bd+.12+soft*.3)*dt;u=Math.abs(u)<=b?0:u-Math.sign(u)*b;v*=Math.exp(-9*dt);if(park){u*=.9}const kT=st*Math.min(1/RMIN,A/Math.max(1,u*u));r+=cl(kT*u-r,-9*dt,9*dt);yaw+=r*dt;const a=Math.sin(yaw),c=Math.cos(yaw);vx=a*u+c*v;vz=c*u-a*v;this.aq=r*u;this.beta=0;this.dr=0;ax=dr-bd;sp=Math.abs(u)}
@@ -63,6 +63,6 @@ export class Car extends Sim{
 // contact entre voitures : elles se poussent, gardent leur cap, perdent un peu de vitesse
 export function bump(a,b){if(a.sim||b.sim)return simBump(a,b);const cx=k=>k.P[0]-k.F[0]*k.zo,cz=k=>k.P[2]-k.F[2]*k.zo,ax=cx(a),az=cz(a),dx=cx(b)-ax,dz=cz(b)-az;if(dx*dx+dz*dz>36||Math.abs(a.P[1]-b.P[1])>1.5)return 0;const ha=(a.s.len||4.5)/2-.05,hb=(b.s.len||4.5)/2-.05,E=(k,h,nx,nz)=>h*Math.abs(k.F[0]*nx+k.F[2]*nz)+k.hw*Math.abs(k.L[0]*nx+k.L[2]*nz);let o=1e9,nx=0,nz=0;
  for(const v of[a.F,a.L,b.F,b.L]){const l=Math.hypot(v[0],v[2])||1,x=v[0]/l,z=v[2]/l,d=dx*x+dz*z,q=E(a,ha,x,z)+E(b,hb,x,z)-Math.abs(d);if(q<=0)return 0;if(q<o){o=q;const s=d<0?-1:1;nx=x*s;nz=z*s}}
- const ma=a.s.kg*(a.human?1.7:1),mb=b.s.kg*(b.human?1.7:1),sh=mb/(ma+mb),p=Math.min(o,.14);a.P[0]-=nx*p*sh;a.P[2]-=nz*p*sh;b.P[0]+=nx*p*(1-sh);b.P[2]+=nz*p*(1-sh);
+ const ma=a.s.kg,mb=b.s.kg,sh=mb/(ma+mb),p=Math.min(o,.14);a.P[0]-=nx*p*sh;a.P[2]-=nz*p*sh;b.P[0]+=nx*p*(1-sh);b.P[2]+=nz*p*(1-sh);
  const vn=(b.V[0]-a.V[0])*nx+(b.V[2]-a.V[2])*nz;a.kn=b.kn=.55;if(vn>=0)return 0;const j=-1.12*vn;a.V[0]-=nx*j*sh;a.V[2]-=nz*j*sh;b.V[0]+=nx*j*(1-sh);b.V[2]+=nz*j*(1-sh);
  const px=ax+dx/2,pz=az+dz/2,y=(a.yy+b.yy)/2+.5;if(-vn>1){a.hp=b.hp=[px,y,pz];const q=Math.min(.8,-vn/13);a.hit=Math.max(a.hit,q);b.hit=Math.max(b.hit,q)}const vt=Math.abs((b.V[0]-a.V[0])*nz-(b.V[2]-a.V[2])*nx);if(vt>2.5)a.scrape=b.scrape=1;return-vn}
