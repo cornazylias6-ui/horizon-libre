@@ -1,5 +1,5 @@
 // Vie du décor : villages anciens, monuments, public, ciel animé, particules d'ambiance et feux d'artifice.
-import * as T from 'three';import {canvas} from './world.js';import {neons} from './nuit.js';
+import * as T from 'three';import {canvas} from './world.js';import {neons} from './nuit.js';import {monuments} from './paris.js';import {touge,endurance} from './montagne.js';
 let sd=1;const R=()=>{sd=sd*48271%2147483647;return sd/2147483647},cl=(v,a,b)=>Math.min(b,Math.max(a,v)),PI=Math.PI,cc=new T.Color();
 // une géométrie qui réunit des morceaux colorés : un seul dessin pour tout un monument
 class Lot{constructor(){this.p=[];this.n=[];this.c=[];this.u=[]}
@@ -31,20 +31,20 @@ export function vieux(w,lst){sd=91;const A=w.A,W=new Lot,S=new Lot,F={p:[],n:[],
  M(W.geo(),new St({map:A.crepi,vertexColors:true,roughness:.93}));M(S.geo(),new St({map:A.beton,vertexColors:true,roughness:.9}),false);const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(Rf.p,3));rg.setAttribute('normal',new T.Float32BufferAttribute(Rf.n,3));rg.setAttribute('uv',new T.Float32BufferAttribute(Rf.u,2));M(rg,new St({map:A.tuiles,normalMap:A.tuiles_n,color:rc,roughness:.8,side:T.DoubleSide}));
  const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(F.p,3));fg.setAttribute('normal',new T.Float32BufferAttribute(F.n,3));fg.setAttribute('uv',new T.Float32BufferAttribute(F.u,2));const ft=facade(),fn=facade(1);ft.anisotropy=8;w.vxM=new St({map:ft,emissiveMap:fn,emissive:'#ffcf96',emissiveIntensity:0,alphaTest:.4,roughness:.75,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1});M(fg,w.vxM,false);if(Aw.p.length)M(Aw.geo(),new St({vertexColors:true,roughness:.85,side:T.DoubleSide}))}
 // ----- monuments et animations -----
-const AMB={jp:['petal','#ffc6d9',1],gp:['pollen','#fff6d8',.4],automne:['petal','#e08a2a',1.1],arene:['petal','#d9566a',.7],ardennes:['petal','#9aa94a',.4],boucle:['petal','#a8b64e',.5],canyon:['dust','#e2a878',.8],dunes:['dust','#f0cf9c',.8],savane:['dust','#e9c287',.8],bourbier:['petal','#b59a4c',.5],sel:['dust','#ffffff',.5],andes:['dust','#e8c4a0',.6],islande:['ash','#ff7a2c',.7],toscane:['pollen','#ffedb0',.8],highlands:['pollen','#e6f0c8',.4],ile:['pollen','#fff3c0',.6],riviera:['pollen','#ffeec2',.5]};
+const AMB={touge:['petal','#b9a56a',.45],heures:['pollen','#fff6d8',.4],jp:['petal','#ffc6d9',1],gp:['pollen','#fff6d8',.4],automne:['petal','#e08a2a',1.1],arene:['petal','#d9566a',.7],ardennes:['petal','#9aa94a',.4],boucle:['petal','#a8b64e',.5],canyon:['dust','#e2a878',.8],dunes:['dust','#f0cf9c',.8],savane:['dust','#e9c287',.8],bourbier:['petal','#b59a4c',.5],sel:['dust','#ffffff',.5],andes:['dust','#e8c4a0',.6],islande:['ash','#ff7a2c',.7],toscane:['pollen','#ffedb0',.8],highlands:['pollen','#e6f0c8',.4],ile:['pollen','#fff3c0',.6],riviera:['pollen','#ffeec2',.5]};
 export class Vie{
  constructor(w){this.w=w;sd=0;for(const c of w.id)sd=(sd*31+c.charCodeAt(0))%2147483647;sd=sd||7;this.up=[];this.lt=[];this.mv=[];this.lm={};const id=w.id,z0=w.zone[0],has=(...l)=>l.includes(id),n0=w.sc.children.length;
   this.mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.85});this.em=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
   if(has('toscane','canyon','savane','highlands','andes','sel','boucle'))this.balloons(has('sel','canyon')?9:6);
   if(has('highlands','triovale','boucle','andes','ardennes'))this.turbines(6);
   if(has('highlands','ardennes','boucle','stelvio'))this.castle(1);if(has('toscane'))this.castle(0);
-  if(w.map.sea){this.boats();if(!has('baie','islande'))this.lighthouse();if(has('islande'))this.lighthouse()}
-  if(has('riviera','jp','baie','metropole','gp','triovale'))this.wheel();
+  if(w.map.sea&&!w.th.paris){this.boats();if(!has('baie','islande'))this.lighthouse();if(has('islande'))this.lighthouse()}
+  if(has('riviera','jp','baie','metropole','gp','triovale','heures'))this.wheel();
   if(z0==='piste'||z0==='ovale'){this.heli();this.masts()}
   if(has('toscane','riviera'))this.cypress();if(has('toscane'))this.vines();
   if(has('toscane','riviera','ile','jp'))this.pennants();
-  if(!has('metropole','rocade','neige','tokyo'))this.birds();if(has('metropole','rocade','baie','tokyo'))this.planes();
-  if(w.th.neon)neons(this);this.crowd();if(AMB[id])this.ambient(...AMB[id]);
+  if(!has('metropole','rocade','neige','tokyo'))this.birds();if(has('metropole','rocade','baie','tokyo','paris','touge'))this.planes();
+  if(w.th.neon)neons(this);if(w.th.paris)monuments(this);if(w.th.touge)touge(this);if(w.th.endu)endurance(this);this.crowd();if(AMB[id])this.ambient(...AMB[id]);
   for(const o of w.sc.children.slice(n0))if(!this.mv.includes(o))o.traverse(q=>{q.updateMatrix();q.matrixAutoUpdate=false});this.fw=[]}
  mesh(g,m,o={}){const q=new T.Mesh(g,m);q.castShadow=!!o.cast;q.layers.enable(1);this.w.sc.add(q);if(o.far){q.geometry.boundingSphere||q.geometry.computeBoundingSphere()}return q}
  // endroit libre : à bonne distance de la route, au sec

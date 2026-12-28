@@ -1,5 +1,7 @@
 // Tracés : chaque sommet = [x, z, rayon du virage, altitude, décor du tronçon qui suit]. Lignes droites et arcs, puis lissage des raccords.
 import {tracer} from './boue.js';
+// axe de la Seine (carte de Paris)
+export const seine=x=>{const K=[[-1500,215],[-700,212],[-250,288],[300,212],[840,246],[1500,270]];let i=0;while(i<4&&x>K[i+1][0])i++;const a=K[i],b=K[i+1],u=cl((x-a[0])/(b[0]-a[0]),0,1);return a[1]+(b[1]-a[1])*u*u*(3-2*u)};
 const cl=(x,a,b)=>x<a?a:x>b?b:x;
 export const MAPS={
  jp:{name:'Boucle du Japon',desc:'Ville, bord de mer, forêt et col',W:5.5,s0:.55,sea:(x,z)=>{const r=Math.hypot(x,z);return cl((r-775)/65,0,1)*cl((x/(r||1)+.3)/.42,0,1)},snow:205,torii:1,
@@ -87,6 +89,18 @@ MAPS.tokyo={name:'Nuit de Tokyo',desc:'Néons, écrans géants, métro aérien e
 MAPS.stelvio={name:'Col du Stelvio',desc:'Treize épingles, 190 mètres de montée et la neige au sommet',W:5.5,s0:.5,snow:178,names:{foret:'Vallée des mélèzes',col:'Col du Stelvio'},
   th:{g:[.98,1.12,.7],f:[.85,1,.7],r:[1.02,1.02,1.05],v:[1,1,1.02],trees:.8,fir:'.95,1.02,.8',tuft:'1.2,1.25,.6',rock:'#8f8d88'},
   v:[[-820,760,100,40,'foret'],[-360,880,110,44,'foret'],[120,820,70,52,'foret'],[440,730,26,66,'col'],[110,655,26,81,'col'],[440,580,26,96,'col'],[110,505,26,111,'col'],[440,430,26,126,'col'],[110,355,26,141,'col'],[440,280,26,156,'col'],[110,205,26,171,'col'],[440,130,26,186,'col'],[130,30,60,202,'col'],[380,-240,80,218,'col'],[160,-500,70,230,'col'],[-180,-620,75,230,'col'],[-430,-430,45,214,'col'],[-230,-260,28,196,'col'],[-620,-170,28,172,'col'],[-260,-60,28,148,'col'],[-640,50,28,124,'col'],[-300,180,30,100,'col'],[-560,380,70,76,'foret'],[-900,420,90,56,'foret']]};
+// Paris : les Champs, Rivoli, Montmartre, puis retour par les quais de Seine
+MAPS.paris={name:'Paris la nuit',desc:'Les Champs-Élysées, Montmartre et les quais de Seine, face à la tour Eiffel',W:5.5,s0:.42,snow:900,plat:1,monts:[[655,-1065,170,44]],sea:(x,z)=>cl((49-Math.abs(z-seine(x)))/7,0,1),names:{ville:'Grands boulevards',cote:'Quais de Seine'},
+  th:{paris:1,g:[.92,.98,.75],f:[.9,.95,.72],r:[1,1,1],v:[.86,.84,.8],trees:.45,leafy:1,tufts:.3,words:['HÔTEL','TABAC','CINÉMA','BRASSERIE','THÉÂTRE','MÉTRO','CAFÉ','MUSÉE'],rock:'#c9c2b4'},
+  v:[[-900,-380,85,30,'ville'],[180,-180,38,14,'ville'],[260,-420,30,17,'ville'],[560,-470,34,20,'ville'],[520,-800,45,38,'ville'],[860,-880,60,44,'ville'],[1010,-560,70,26,'ville'],[800,-330,40,18,'ville'],[960,-60,50,13,'ville'],[850,152,55,10,'cote'],[300,116,200,9,'cote'],[-250,192,260,9,'cote'],[-700,116,120,10,'cote'],[-980,-40,60,20,'ville']]};
+// Touge d'Izu : descente en épingles face à la baie, un village au pied, une remontée rapide dans les cèdres
+MAPS.touge={name:'Touge d’Izu',desc:'Dix épingles dans la nuit, les lumières de la baie en contrebas',W:5.5,s0:.55,snow:900,torii:1,sea:(x,z)=>cl((x-1085)/60,0,1),names:{foret:'Cèdres du sommet',col:'Descente d’Izu',ville:'Village des sources'},
+  th:{touge:1,g:[.72,.84,.62],f:[.75,.8,.68],r:[.85,.84,.82],v:[.8,.8,.8],trees:1.9,fir:'.72,.86,.7',tuft:'.85,.95,.5',tufts:1.1,rock:'#8a8880'},
+  v:[[-760,-600,90,214,'foret'],[-300,-660,70,216,'col'],[60,-800,45,210,'col'],[340,-610,27,196,'col'],[60,-480,25,181,'col'],[430,-400,25,165,'col'],[120,-300,24,149,'col'],[450,-210,24,133,'col'],[140,-120,24,117,'col'],[470,-30,24,101,'col'],[180,80,26,86,'col'],[560,170,45,70,'col'],[780,-150,55,54,'col'],[960,60,60,40,'foret'],[900,480,90,26,'foret'],[520,720,70,22,'ville'],[60,780,60,26,'foret'],[-260,580,60,44,'foret'],[-130,350,40,66,'col'],[-480,270,45,92,'col'],[-310,40,40,118,'col'],[-720,-20,60,146,'foret'],[-580,-270,55,174,'foret'],[-930,-350,70,198,'foret']]};
+// circuit d'endurance : huit kilomètres, deux de ligne droite coupés par deux chicanes
+MAPS.heures={name:'Circuit des 24 Heures',desc:'Huit kilomètres, une ligne droite immense et la fête toute la nuit',W:7,s0:.42,snow:900,doux:.16,names:{piste:'Circuit des 24 Heures'},
+  th:{endu:1,g:[.92,1,.72],f:[.86,.92,.7],r:[.95,.93,.88],v:[1,.96,.9],trees:1.6,leafy:1},
+  v:[[-740,560,60,20,'piste'],[-640,-600,120,30,'piste'],[-330,-780,60,38,'piste'],[-170,-580,60,34,'piste'],[60,-740,70,30,'piste'],[330,-980,90,28,'piste'],[960,-1010,120,26,'piste'],[985,-430,48,26,'piste'],[1035,-385,48,26,'piste'],[1045,150,48,24,'piste'],[992,196,48,24,'piste'],[1000,980,40,20,'piste'],[430,890,160,22,'piste'],[190,1020,70,24,'piste'],[30,800,38,24,'piste'],[-120,360,140,22,'piste'],[-320,570,100,20,'piste'],[-470,360,85,19,'piste'],[-560,720,60,19,'piste']]};
 const memo={};
 export function layout(id){if(memo[id])return memo[id];const m=MAPS[id],V=m.v,n=V.length,C=[];let bad='';
  for(let i=0;i<n;i++){const p=V[(i-1+n)%n],q=V[i],r=V[(i+1)%n],a=[q[0]-p[0],q[1]-p[1]],b=[r[0]-q[0],r[1]-q[1]],la=Math.hypot(...a),lb=Math.hypot(...b);a[0]/=la;a[1]/=la;b[0]/=lb;b[1]/=lb;const t=Math.atan2(a[0]*b[1]-a[1]*b[0],a[0]*b[0]+a[1]*b[1]);let R=q[2],T=R*Math.tan(Math.abs(t)/2);const mx=Math.min(la,lb)*.5;if(T>mx){bad+=` ${i}:R${R}→${Math.round(R*mx/T)}`;R*=mx/T;T=mx}C.push({q,a,b,t,R,T})}
