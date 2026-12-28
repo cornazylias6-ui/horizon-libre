@@ -19,5 +19,7 @@ export const trapStars=L=>{const s=L.reduce((a,q)=>a+q.v,0);return[.75,.88,.97].
 // classement en direct : la tête, puis ceux qui m'entourent
 let html='';export function board(race,ds,V){const e=$('cl');if(!race||race.st==='grid'||!race.rank||race.n<3||race.ty==='chrono'){if(html){html='';e.innerHTML='';e.className=''}return}const R=race.rank,me=R.indexOf(race.me),N=5,a=cl(me-2,1,Math.max(1,R.length-N+1)),L=[0];for(let i=a;i<Math.min(R.length,a+N-1);i++)L.push(i);if(me<0)return;const h=L.map(i=>{const o=R[i],g=(o.prog-race.me.prog)*ds/Math.max(14,V),mine=o===race.me;return`<li${mine?' class="me"':''}><b>${i+1}</b><i style="background:${mine?'var(--ac)':o.col||'#fff'}"></i><span>${o.name}</span><em>${mine||race.st!=='run'?'':(g>0?'+':'−')+(Math.abs(g)>99?'99':Math.abs(g).toFixed(1))}</em></li>`}).join('');if(h!==html){html=h;e.innerHTML=h;e.className='on'}}
 // carton de présentation
-export function card(a,b,c){$('it').innerHTML=`<small>${a}</small><h2>${b}</h2><p>${c}</p>`;$('it').className='on'}
-export const uncard=()=>{const e=$('it');if(e.className)e.className=''};
+// et puissance réelle des voitures sur la grille
+function power(L){const e=$('gl');if(!L){e.className='';return}const R=L.slice().sort((a,b)=>b.pi-a.pi),me=R.findIndex(o=>o.me),n=7,a=cl(me-3,0,Math.max(0,R.length-n)),mx=R[0].ch;e.innerHTML=`<h3>${me===0?'La plus performante de la grille':`${me+1}<sup>e</sup> voiture sur ${R.length}`}</h3><ol start="${a+1}">`+R.slice(a,a+n).map(o=>`<li${o.me?' class="me"':''}><span>${o.c}</span><b>${o.ch} ch</b><i><u style="width:${o.ch/mx*100}%"></u></i></li>`).join('')+'</ol>';e.className='on'}
+export function card(a,b,c,L){power(L);$('it').innerHTML=`<small>${a}</small><h2>${b}</h2><p>${c}</p>`;$('it').className='on'}
+export const uncard=()=>{const e=$('it');if(e.className){e.className='';$('gl').className=''}};

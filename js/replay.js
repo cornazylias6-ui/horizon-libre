@@ -1,0 +1,34 @@
+// Replay de la course : on enregistre la position de chaque voiture, puis des caméras de télévision la rejouent.
+import * as T from 'three';
+const HZ=12,N=15,MAX=480,cl=(x,a,b)=>x<a?a:x>b?b:x,$=id=>document.getElementById(id);
+let R=null,p=null;const q0=new T.Quaternion(),q1=new T.Quaternion(),fw=new T.Vector3(),ct=new T.Vector3(),cv=new T.Vector3();
+export const on=()=>!!p,has=()=>!!R&&R.n>HZ*6;
+export function start(me,riv){R=riv.length<24||1?{me,riv:[...riv],n:0,t:[],d:[],next:-2.6}:null}
+export function drop(){if(p)close(false);R=null}
+function put(a,k){const s=Math.max(k.wh[2].sl,k.wh[3].sl);a.push(k.x,k.y,k.z,k.Q[0],k.Q[1],k.Q[2],k.Q[3],k.steer,k.u,k.ax,k.ay,k.rpm,k.thr,k.braking||k.brk0?1:0,k.surf?s:0)}
+// t : temps de course. Un rembobinage efface la partie annulée.
+export function rec(t){if(!R||p)return;while(R.n&&R.t[R.n-1]>t+.02){R.t.pop();R.d.pop();R.n--;R.next=(R.t[R.n-1]??-2.6)+1/HZ}if(t<R.next||R.n>MAX*HZ)return;R.next=Math.max(R.next+1/HZ,t);const a=[];put(a,R.me);for(const v of R.riv){v.car.brk0=v.brk>.1;put(a,v.car);if(v.gone)a[a.length-N+1]=-400}R.t.push(t);R.d.push(new Float32Array(a));R.n++}
+// doublure : même voiture, mais sa position vient de l'enregistrement
+function stub(k){const s=Object.create(k);s.wh=k.wh.map(w=>({...w,c:.062}));s.Q=[0,0,0,1];s.F=[0,0,1];s.L=[1,0,0];s.V=[0,0,0];s.air=false;s.vy=0;s.hit=0;s.scrape=0;return s}
+function pose(s,i,k,f,dt){const a=R.d[k],b=R.d[Math.min(k+1,R.n-1)],o=i*N,m=j=>a[o+j]+(b[o+j]-a[o+j])*f,far=Math.hypot(b[o]-a[o],b[o+2]-a[o+2])>14||Math.abs(b[o+1]-a[o+1])>9,g=far?0:f;s.x=a[o]+(b[o]-a[o])*g;s.y=a[o+1]+(b[o+1]-a[o+1])*g;s.z=a[o+2]+(b[o+2]-a[o+2])*g;q0.set(a[o+3],a[o+4],a[o+5],a[o+6]);q1.set(b[o+3],b[o+4],b[o+5],b[o+6]);q0.slerp(q1,g);s.Q=[q0.x,q0.y,q0.z,q0.w];fw.set(0,0,1).applyQuaternion(q0);s.F=[fw.x,fw.y,fw.z];s.yaw=Math.atan2(fw.x,fw.z);cv.set(1,0,0).applyQuaternion(q0);s.L=[cv.x,cv.y,cv.z];s.steer=m(7);s.u=m(8);s.ax=m(9);s.ay=m(10);s.rpm=m(11);s.thr=m(12);s.braking=a[o+13]>.5;s.sl=m(14);s.V=[fw.x*s.u,0,fw.z*s.u];for(const w of s.wh)w.ang=(w.ang+s.u/s.s.r*dt)%6283.185}
+const VUES=[['auto','Automatique'],['tv','Bord de piste'],['heli','Hélicoptère'],['roue','Ras du sol'],['suivi','Travelling']],SP=[1,.35,2];
+export function open(o){if(!has())return;const names=['Toi',...R.riv.map(v=>v.name)],el=document.createElement('div');el.id='rep';el.innerHTML='<div class="tl"><b></b><span></span></div><div class="pb"><button data-r="x">Quitter</button><button data-r="p" class="p" aria-label="Lecture ou pause">Pause</button><button data-r="v">Vitesse<small>Normale</small></button><button data-r="c">Caméra<small>Automatique</small></button><button data-r="s">Pilote<small>Toi</small></button><input type="range" min="0" max="1000" value="0" aria-label="Avancer dans la course"></div>';document.body.append(el);document.body.classList.add('rep');
+ p={...o,el,names,t:R.t[0],k:0,sp:0,play:true,v:0,who:0,shot:null,st:0,S:[stub(R.me),...R.riv.map(v=>stub(v.car))],real:R.riv.map(v=>v.car),old:[o.cam.fov,o.cam.near]};R.riv.forEach((v,i)=>v.car=p.S[i+1]);
+ let hid;p.wake=()=>{el.classList.remove('off');clearTimeout(hid);hid=setTimeout(()=>p?.play&&el.classList.add('off'),3200)};p.wake();el.onpointerdown=p.wake;
+ el.querySelector('input').oninput=e=>{p.t=R.t[0]+(R.t[R.n-1]-R.t[0])*e.target.value/1000;p.shot=null};
+ el.onclick=e=>{const b=e.target.closest('button'),a=b?.dataset.r;if(!a)return;act(a)};el.querySelector('.p').focus({preventScroll:true})}
+export function act(a){if(!p)return;p.wake();const b=p.el.querySelector(`[data-r=${a}]`),sm=b?.querySelector('small');if(a==='x')return close(true);if(a==='p'){p.play=!p.play;if(p.play&&p.t>=R.t[R.n-1]-.05){p.t=R.t[0];p.shot=null}b.textContent=p.play?'Pause':'Lecture'}if(a==='v'){p.sp=(p.sp+1)%SP.length;sm.textContent=['Normale','Ralenti','Rapide'][p.sp]}if(a==='c'){p.v=(p.v+1)%VUES.length;sm.textContent=VUES[p.v][1];p.shot=null}if(a==='s'){p.who=(p.who+1)%p.S.length;sm.textContent=p.names[p.who];p.shot=null}}
+export function close(cb){if(!p)return;const o=p;R.riv.forEach((v,i)=>v.car=o.real[i]);o.el.remove();document.body.classList.remove('rep');[o.cam.fov,o.cam.near]=o.old;o.cam.updateProjectionMatrix();p=null;if(cb)o.close()}
+// ----- réalisation -----
+const SEQ=['tv','tv','suivi','tv','heli','tv','roue'];
+function pick(s){const W=p.world,auto=!p.v,kind=auto?SEQ[p.st++%SEQ.length]:VUES[p.v][0],h={kind,t:0,d:kind==='tv'?11:kind==='roue'?5:6.5,s:p.st%2?1:-1};
+ if(kind==='tv'){const n=W.near(s.x,s.z);if(!n){h.kind='suivi';return h}const lead=cl(Math.abs(s.u)*2.1,26,105),i=Math.floor(n.f+lead/W.ds);let best=null;for(const sd of[h.s,-h.s])for(const e of[.7,2.2]){const a=W.at(((i%W.M)+W.M)%W.M,sd*(W.W+e)),y=Math.max(W.height(a.x,a.z),a.y)+(e>1?2.6:1.1);/* la vue vers la voiture ne doit pas traverser une colline */let ok=0;for(let k=1;k<9;k++){const f=k/9,x=a.x+(s.x-a.x)*f,z=a.z+(s.z-a.z)*f,yy=y+(s.y+.8-y)*f;ok=Math.min(ok,yy-W.height(x,z))}if(!best||ok>best.ok+.3)best={ok,x:a.x,y,z:a.z}}if(best.ok<-.8){h.kind='heli';h.d=6;return h}h.p=new T.Vector3(best.x,best.y,best.z)}return h}
+export function tick(dt){if(!p)return;const cam=p.cam,W=p.world,end=R.t[R.n-1],h=p.play?dt*SP[p.sp]:0;p.t=Math.min(end,p.t+h);if(p.t>=end&&p.play)act('p');let k=p.k;if(R.t[k]>p.t)k=0;while(k<R.n-2&&R.t[k+1]<=p.t)k++;p.k=k;const f=cl((p.t-R.t[k])/Math.max(.001,R.t[k+1]-R.t[k]),0,1);p.S.forEach((s,i)=>pose(s,i,k,f,h));
+ const s=p.S[p.who];let c=p.shot;const dx=c?.p?Math.hypot(c.p.x-s.x,c.p.z-s.z):0,ah=c?.p?(c.p.x-s.x)*s.F[0]+(c.p.z-s.z)*s.F[2]:0;if(!c||c.t>c.d||c.p&&(ah<-34||dx>170)){c=p.shot=pick(s);c.new=1}c.t+=p.play?dt:0;const V=Math.abs(s.u);let fov=40;
+ if(c.kind==='tv'){cam.position.copy(c.p);const d=cam.position.distanceTo(cv.set(s.x,s.y,s.z));fov=cl(Math.atan(5.2/Math.max(4,d))*114.6,7.5,58)}
+ else if(c.kind==='heli'){const a=s.yaw+c.s*(2.3+c.t*.07);cam.position.set(s.x+Math.sin(a)*15,s.y+10.5,s.z+Math.cos(a)*15);fov=38}
+ else if(c.kind==='roue'){const sd=c.s*1.55;cam.position.set(s.x-s.F[0]*3.3+s.L[0]*sd,s.y+.5,s.z-s.F[2]*3.3+s.L[2]*sd);fov=58}
+ else{const a=s.yaw+c.s*(.75+c.t*.13);cam.position.set(s.x+Math.sin(a)*6.4,s.y+1.25,s.z+Math.cos(a)*6.4);fov=42}
+ cam.position.y=Math.max(cam.position.y,W.height(cam.position.x,cam.position.z)+.35);if(p.vw<p.vh)fov=Math.min(78,fov*1.55);p.fov=c.new?fov:p.fov+(fov-p.fov)*Math.min(1,dt*5);cam.fov=p.fov;cam.near=.2;if(cam.view?.enabled)cam.clearViewOffset();const la=c.kind==='roue'?7:0;ct.set(s.x+s.F[0]*la,s.y+.65,s.z+s.F[2]*la);if(c.new||!p.look)p.look=ct.clone();else p.look.lerp(ct,Math.min(1,dt*14+V*dt*.35));cam.lookAt(p.look);cam.updateProjectionMatrix();c.new=0;
+ if((p.ui=(p.ui||0)+dt)>.1){p.ui=0;const el=p.el;el.querySelector('input').value=(p.t-R.t[0])/(end-R.t[0])*1000;const t=Math.max(0,p.t);el.querySelector('.tl span').textContent=`${t/60|0}:${(t%60).toFixed(1).padStart(4,'0')} · ${Math.round(V*3.6)} km/h`;el.querySelector('.tl b').textContent=p.names[p.who]}
+ return{me:p.S[0],focus:s,h}}
