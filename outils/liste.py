@@ -7,5 +7,5 @@ for d in('cars','img','maps','snd'):
             q=os.path.join(p,f);b=open(q,'rb').read();L.append([os.path.relpath(q,r).replace(os.sep,'/'),len(b),hashlib.sha1(b).hexdigest()[:10]])
 json.dump(sorted(L),open(os.path.join(r,'fichiers.json'),'w'),separators=(',',':'));print(len(L),sum(x[1]for x in L)/1e6)
 v=hashlib.sha1()
-for p in['index.html','sw.js','fichiers.json']+sorted('js/'+f for f in os.listdir(os.path.join(r,'js'))):v.update(open(os.path.join(r,p),'rb').read())
+for p in['index.html','sw.js','fichiers.json']+sorted(os.path.relpath(os.path.join(p,f),r)for p,_,fs in os.walk(os.path.join(r,'js'))for f in fs):v.update(open(os.path.join(r,p),'rb').read())
 json.dump({'v':v.hexdigest()[:12]},open(os.path.join(r,'version.json'),'w'));print('version',v.hexdigest()[:12])
