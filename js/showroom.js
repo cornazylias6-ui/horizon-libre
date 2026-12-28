@@ -24,4 +24,4 @@ export function showroom(rd,mobile){
  const tmn=rd.toneMapping;rd.toneMapping=T.NoToneMapping;const pm=new T.PMREMGenerator(rd),env=pm.fromScene(es,.008,.1,60).texture;pm.dispose();rd.toneMapping=tmn;
  const key=new T.DirectionalLight('#fff4e0',2.3);key.position.set(1.6,8,1.4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=12;key.shadow.normalBias=.03;key.shadow.bias=-.0005;Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:14});g.add(key);
  const lm=[wall,ceil,under,fade].map(o=>[o.material,o.material.color.clone()]);
- return{g,env,hexM,dim(k){const q=k<1?k*k*.55+k*.45:k;hexM.color.setScalar(1.5*q);for(const[m,c]of lm)m.color.copy(c).multiplyScalar(q);key.intensity=2.3*q}}}
+ return{g,env,hexM,hex,dim(k){const q=k<1?k*k*.55+k*.45:k;hexM.color.setScalar(1.5*q);for(const[m,c]of lm)m.color.copy(c).multiplyScalar(q);key.intensity=2.3*q}}}

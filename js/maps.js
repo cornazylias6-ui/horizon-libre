@@ -74,7 +74,7 @@ export const MAPS={
   th:{g:[1.25,.98,.6],f:[1.1,.9,.6],r:[1.25,.85,.7],v:[1.1,.9,.75],trees:0,tuft:'1.7,1.4,.7',tufts:.7,rock:'#a8765c'},
   v:[[-900,-760,130,20,'desert'],[-360,-880,120,30,'desert'],[160,-740,80,48,'desert'],[620,-880,90,66,'col'],[940,-620,80,88,'col'],[620,-460,34,110,'col'],[900,-240,40,134,'col'],[520,-120,36,156,'col'],[840,120,45,178,'col'],[700,460,80,190,'col'],[300,340,60,176,'col'],[260,700,70,156,'col'],[-140,820,80,132,'col'],[-220,460,40,112,'col'],[-560,640,50,90,'col'],[-900,760,80,66,'desert'],[-920,300,90,46,'desert'],[-540,120,60,38,'desert'],[-880,-160,100,26,'desert']]}};
 // grand ovale : le plus long et le plus rapide
-MAPS.speedway={name:'Superspeedway d’Alabama',desc:'Quatre kilomètres d’anneau, virages géants, 24 pilotes à plus de 300 km/h',W:9,s0:.3,snow:900,laps:3,field:23,bank:.42,names:{ovale:'Superspeedway d’Alabama'},
+MAPS.speedway={name:'Speedway d’Alabama',desc:'Quatre kilomètres d’anneau, virages géants, 24 pilotes à plus de 300 km/h',W:9,s0:.3,snow:900,laps:3,field:23,bank:.42,names:{ovale:'Speedway d’Alabama'},
   th:{g:[1.05,1.08,.7],f:[1,1,.7],r:[1.2,1.05,.85],v:[1.2,1.05,.85],trees:.6,tuft:'1.3,1.3,.75'},
   v:[[0,440,1100,24,'ovale'],[920,300,290,24,'ovale'],[920,-300,290,24,'ovale'],[-920,-300,290,24,'ovale'],[-920,300,290,24,'ovale']]};
 // vraie spéciale de rallye : terre détrempée, ornières, flaques, bosses et tremplins
