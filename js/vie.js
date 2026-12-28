@@ -1,5 +1,5 @@
 // Vie du décor : villages anciens, monuments, public, ciel animé, particules d'ambiance et feux d'artifice.
-import * as T from 'three';import {canvas} from './world.js';
+import * as T from 'three';import {canvas} from './world.js';import {neons} from './nuit.js';
 let sd=1;const R=()=>{sd=sd*48271%2147483647;return sd/2147483647},cl=(v,a,b)=>Math.min(b,Math.max(a,v)),PI=Math.PI,cc=new T.Color();
 // une géométrie qui réunit des morceaux colorés : un seul dessin pour tout un monument
 class Lot{constructor(){this.p=[];this.n=[];this.c=[];this.u=[]}
@@ -31,20 +31,20 @@ export function vieux(w,lst){sd=91;const A=w.A,W=new Lot,S=new Lot,F={p:[],n:[],
  M(W.geo(),new St({map:A.crepi,vertexColors:true,roughness:.93}));M(S.geo(),new St({map:A.beton,vertexColors:true,roughness:.9}),false);const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(Rf.p,3));rg.setAttribute('normal',new T.Float32BufferAttribute(Rf.n,3));rg.setAttribute('uv',new T.Float32BufferAttribute(Rf.u,2));M(rg,new St({map:A.tuiles,normalMap:A.tuiles_n,color:rc,roughness:.8,side:T.DoubleSide}));
  const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(F.p,3));fg.setAttribute('normal',new T.Float32BufferAttribute(F.n,3));fg.setAttribute('uv',new T.Float32BufferAttribute(F.u,2));const ft=facade(),fn=facade(1);ft.anisotropy=8;w.vxM=new St({map:ft,emissiveMap:fn,emissive:'#ffcf96',emissiveIntensity:0,alphaTest:.4,roughness:.75,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1});M(fg,w.vxM,false);if(Aw.p.length)M(Aw.geo(),new St({vertexColors:true,roughness:.85,side:T.DoubleSide}))}
 // ----- monuments et animations -----
-const AMB={jp:['petal','#ffc6d9',1],gp:['pollen','#fff6d8',.4],automne:['petal','#e08a2a',1.1],arene:['petal','#d9566a',.7],ardennes:['petal','#9aa94a',.4],boucle:['petal','#a8b64e',.5],canyon:['dust','#e2a878',.8],dunes:['dust','#f0cf9c',.8],savane:['dust','#e9c287',.8],sel:['dust','#ffffff',.5],andes:['dust','#e8c4a0',.6],islande:['ash','#ff7a2c',.7],toscane:['pollen','#ffedb0',.8],highlands:['pollen','#e6f0c8',.4],ile:['pollen','#fff3c0',.6],riviera:['pollen','#ffeec2',.5]};
+const AMB={jp:['petal','#ffc6d9',1],gp:['pollen','#fff6d8',.4],automne:['petal','#e08a2a',1.1],arene:['petal','#d9566a',.7],ardennes:['petal','#9aa94a',.4],boucle:['petal','#a8b64e',.5],canyon:['dust','#e2a878',.8],dunes:['dust','#f0cf9c',.8],savane:['dust','#e9c287',.8],bourbier:['petal','#b59a4c',.5],sel:['dust','#ffffff',.5],andes:['dust','#e8c4a0',.6],islande:['ash','#ff7a2c',.7],toscane:['pollen','#ffedb0',.8],highlands:['pollen','#e6f0c8',.4],ile:['pollen','#fff3c0',.6],riviera:['pollen','#ffeec2',.5]};
 export class Vie{
  constructor(w){this.w=w;sd=0;for(const c of w.id)sd=(sd*31+c.charCodeAt(0))%2147483647;sd=sd||7;this.up=[];this.lt=[];this.mv=[];this.lm={};const id=w.id,z0=w.zone[0],has=(...l)=>l.includes(id),n0=w.sc.children.length;
   this.mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.85});this.em=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
   if(has('toscane','canyon','savane','highlands','andes','sel','boucle'))this.balloons(has('sel','canyon')?9:6);
   if(has('highlands','triovale','boucle','andes','ardennes'))this.turbines(6);
-  if(has('highlands','ardennes','boucle'))this.castle(1);if(has('toscane'))this.castle(0);
+  if(has('highlands','ardennes','boucle','stelvio'))this.castle(1);if(has('toscane'))this.castle(0);
   if(w.map.sea){this.boats();if(!has('baie','islande'))this.lighthouse();if(has('islande'))this.lighthouse()}
   if(has('riviera','jp','baie','metropole','gp','triovale'))this.wheel();
   if(z0==='piste'||z0==='ovale'){this.heli();this.masts()}
   if(has('toscane','riviera'))this.cypress();if(has('toscane'))this.vines();
   if(has('toscane','riviera','ile','jp'))this.pennants();
-  if(!has('metropole','rocade','neige'))this.birds();if(has('metropole','rocade','baie'))this.planes();
-  this.crowd();if(AMB[id])this.ambient(...AMB[id]);
+  if(!has('metropole','rocade','neige','tokyo'))this.birds();if(has('metropole','rocade','baie','tokyo'))this.planes();
+  if(w.th.neon)neons(this);this.crowd();if(AMB[id])this.ambient(...AMB[id]);
   for(const o of w.sc.children.slice(n0))if(!this.mv.includes(o))o.traverse(q=>{q.updateMatrix();q.matrixAutoUpdate=false});this.fw=[]}
  mesh(g,m,o={}){const q=new T.Mesh(g,m);q.castShadow=!!o.cast;q.layers.enable(1);this.w.sc.add(q);if(o.far){q.geometry.boundingSphere||q.geometry.computeBoundingSphere()}return q}
  // endroit libre : à bonne distance de la route, au sec
@@ -75,7 +75,7 @@ export class Vie{
  // avions haut dans le ciel, feux clignotants
  planes(){const g=new Lot;const f=cyl(.9,.9,17,10);f.rotateX(PI/2);g.add(f,'#e8ecef').add(box(17,.25,2.6),'#d3d9dd',0,-.2,.5).add(box(6,.2,1.4),'#d3d9dd',0,.4,-7.4).add(box(.25,3.2,2),'#c8362a',0,1.9,-7.4);const G=new T.Group(),m=new T.Mesh(g.geo(),this.mat),l=[-8.4,8.4].map((x,i)=>{const s=new T.Sprite(new T.SpriteMaterial({map:glow(),color:i?'#40ff70':'#ff3a2a',blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.position.set(x,0,.5);s.scale.setScalar(7);return s});G.add(m,...l);G.traverse(o=>o.layers.enable(1));this.w.sc.add(G);this.mv.push(G);this.up.push((t,dt,c)=>{const q=(t*52)%2600-1300;G.position.set(c.x+q*.8,210,c.z+q*.6-260);G.rotation.y=Math.atan2(.8,.6);for(const s of l)s.visible=t%1<.6;G.updateMatrixWorld()})}
  // public : au départ et dans l'extérieur des virages, derrière les protections
- crowd(){const w=this.w,z=w.zone[0],M=w.M,L=[],pr=(i,s,l,n)=>{for(let k=0;k<n;k++){const q=w.at(i+k*.36/w.ds*1.9+R()*.3,s*(l+R()*2.2)),g=w.near(q.x,q.z);if(g&&Math.abs(g.lat)<l-.4)continue;const y=w.height(q.x,q.z);if(w.sea(q.x,q.z)>.01||y<1||Math.abs(y-q.y)>2.4)continue;L.push([q.x,y,q.z,Math.atan2(-s*q.tz,s*q.tx)+(R()-.5)*.7])}},LM={ville:12.75,cote:8.9,col:8.9,neige:9.3,foret:12.5,desert:12.5,lave:12.5,piste:18.6};if(!LM[z]&&z!=='ovale'||z==='rapide')return;const mob=w.mobile;for(let i=26;i<M-22;i+=mob?17:11)if(w.zone[i]==='ville'&&w.zone[(i+4)%M]==='ville')pr(i+M,i%2?1:-1,12.6,mob?3:5);if(z!=='ovale')for(const s of[-1,1])if(!(z==='piste'))for(let i=-16;i<18;i+=4)pr(i+M,s,LM[z],mob?4:7);
+ crowd(){const w=this.w,z=w.zone[0],M=w.M,L=[],pr=(i,s,l,n)=>{for(let k=0;k<n;k++){const q=w.at(i+k*.36/w.ds*1.9+R()*.3,s*(l+R()*2.2)),g=w.near(q.x,q.z);if(g&&Math.abs(g.lat)<l-.4)continue;const y=w.height(q.x,q.z);if(w.sea(q.x,q.z)>.01||y<1||Math.abs(y-q.y)>2.4)continue;L.push([q.x,y,q.z,Math.atan2(-s*q.tz,s*q.tx)+(R()-.5)*.7])}},LM={ville:12.75,cote:8.9,col:8.9,neige:9.3,foret:12.5,desert:12.5,lave:12.5,piste:18.6};if(!LM[z]&&z!=='ovale'||z==='rapide')return;const mob=w.mobile;for(let i=26;i<M-22;i+=mob?17:11)if(w.zone[i]==='ville'&&w.zone[(i+4)%M]==='ville')pr(i+M,i%2?1:-1,12.6,mob?3:5);for(const i of w.sauts||[])for(const s of[-1,1])for(const k of mob?[-3]:[-5,1])pr(i+k+M,s,10.6,mob?7:9);if(z!=='ovale')for(const s of[-1,1])if(!(z==='piste'))for(let i=-16;i<18;i+=4)pr(i+M,s,LM[z],mob?4:7);
   let last=-99;for(let i=12;i<M-20;i++){const k=w.P[i].k;if(Math.abs(k)>.012&&i-last>(mob?46:34)&&LM[w.zone[i]]){last=i;const s=k>0?-1:1;pr(i,s,LM[w.zone[i]],mob?9:16)}}if(!L.length)return;
   const g=new Lot,lat=(P,n=9)=>new T.LatheGeometry(P.map(v=>new T.Vector2(...v)),n),mb=(a,b,r0,r1,c)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),q=cyl(r1,r0,A.distanceTo(B),6,1);q.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize()));g.add(q,c,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2)};
   for(const x of[-1,1]){mb([x*.1,.05,0],[x*.1,.47,.01],.05,.07,'#33404f');mb([x*.1,.47,.01],[x*.085,.86,0],.07,.095,'#33404f');const sh=new T.SphereGeometry(.07,7,4);sh.scale(.8,.6,1.7);g.add(sh,'#e6e2da',x*.1,.04,.04)}

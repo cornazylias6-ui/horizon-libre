@@ -26,3 +26,8 @@ Nissan Skyline R34 : Lexyc16 · Toyota Supra : Martin Trafas · Porsche 930 : Li
 - `js/pilote.js` : nouvelle conduite (trajectoire + angle de glisse). `physics.js` ne sert plus qu'au style Simulation.
 - `js/cockpit.js` : vue intérieure. Table `VOL` = position du volant réel de chaque modèle ; sans elle, un poste de conduite est construit.
 - 84 voitures, 20 chapitres (90 épreuves), 34 duels. Les auteurs des modèles sont crédités dans le jeu (licence CC-BY).
+
+## Boue, néons et neige : 23 voitures et 3 cartes
+- Toyota GR Supra par thelightning, Nissan Skyline 2000 GT-R par Marc Ed, Suzuki Swift par Casacade Models, Honda e Advance par Xlay3D, Triumph TR6 par Alexios Apokaukos, Volkswagen Coccinelle par Angelos Gkanias, Mitsubishi Lancer Evolution IX par Benit Kibabu, Ford F-150 Baja par moto man 135, Pontiac Firebird Trans Am par everhard, Shelby Mustang GT500 par SamanED, Chevrolet Impala par YuiAline, Lamborghini Sián FKP 37 par Hari, Hennessey Venom F5 par Casacade Models, Alfa Romeo 6C Concept par Max Hordin, Mercedes-Benz Vision Duet par Lujie Huang, Ferrari 488 Pista par Tiaan Pretorius, Mercedes-Benz SLR McLaren par IPfuentes, Lexus LC 500 Widebody par Socksthecat, BMW M2 M Performance par Manuel Contento, Jeep Cherokee Trackhawk par David_Holiday, Toyota Hilux par David_Holiday, Red Bull F1 RB16 par formula models maker, Tyrrell P34 à six roues par ANC (Sketchfab, CC BY 4.0, modèles allégés et réorganisés).
+- Cartes : Le bourbier (rallye, boue et sauts), Nuit de Tokyo, Col du Stelvio. 107 voitures, 21 chapitres (95 épreuves), 47 duels.
+- Image en 1080p par défaut, réglable dans Pause, Qualité d’image.

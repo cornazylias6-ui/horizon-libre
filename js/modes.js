@@ -9,18 +9,18 @@ const cup=(id,n,d,img,cars,opp,cr,box,sk,m)=>({id,n,d,img,cars,opp,cr,box,sk,m})
 const BASE=[
  // une saison par catégorie
  cup('c1','Saison Compactes','Légères, vives, pare-chocs contre pare-chocs','gp',cat('Compacte'),['civic','mini','p205','escort','fiat500','r32'],14000,'atelier',.86,[['gp','jour'],['jp','soir'],['toscane','jour'],['arene','jour'],['automne','soir']]),
- cup('c2','Saison Japonaises','Néons, pluie et moteurs turbo','rocade',cat('Japonaise'),['skyline','supra','rx7','gtr','z240','s15'],18000,'atelier',.88,[['jp','jour'],['rocade','nuit'],['alpes','soir'],['gp','pluie'],['jp','nuitp']]),
- cup('c4','Saison Classiques','Des lignes d’époque sur de belles routes','toscane',cat('Classique'),['etype','sl300','giulia','porsche','countach','spider'],22000,'atelier',.885,[['toscane','soir'],['riviera','jour'],['highlands','soir'],['ardennes','jour'],['ile','jour']]),
- cup('c3','Saison Rallye','Terre, neige, pluie et cols','savane',cat('Rallye'),['delta','urquattro','subaru','s1','stratos','rs200','l037','celica'],24000,'import',.89,[['savane','jour'],['highlands','pluie'],['neige','jour'],['andes','soir'],['islande','jour'],['alpes','pluie']]),
- cup('c14','Saison Tout-terrain','Gros pneus, grands espaces','canyon',cat('Tout-terrain'),['raptor','defender','h2','jeep','urus','bronco','g65'],24000,'import',.88,[['canyon','jour'],['savane','soir'],['andes','jour'],['highlands','jour'],['sel','soir']]),
+ cup('c2','Saison Japonaises','Néons, pluie et moteurs turbo','rocade',cat('Japonaise'),['skyline','supra','rx7','gtr','z240','s15'],18000,'atelier',.88,[['jp','jour'],['tokyo','nuit'],['alpes','soir'],['gp','pluie'],['tokyo','nuitp']]),
+ cup('c4','Saison Classiques','Des lignes d’époque sur de belles routes','toscane',cat('Classique'),['etype','sl300','giulia','porsche','countach','spider'],22000,'atelier',.885,[['toscane','soir'],['riviera','jour'],['stelvio','jour'],['ardennes','jour'],['highlands','soir']]),
+ cup('c3','Saison Rallye','Boue, bosses, neige et cols','bourbier',cat('Rallye'),['delta','urquattro','subaru','s1','stratos','rs200','l037','celica','evo9'],24000,'import',.89,[['bourbier','jour'],['savane','jour'],['neige','jour'],['andes','soir'],['stelvio','jour'],['bourbier','pluie']]),
+ cup('c14','Saison Tout-terrain','Gros pneus, grands espaces','canyon',cat('Tout-terrain'),['raptor','defender','h2','jeep','urus','bronco','g65','hilux','trackhawk'],24000,'import',.88,[['canyon','jour'],['bourbier','soir'],['andes','jour'],['savane','soir'],['sel','soir']]),
  cup('c5','Saison Muscle cars','Gros V8 et longues lignes droites','triovale',cat('Muscle car'),['challenger','mustang','camaro70','charger'],28000,'import',.9,[['canyon','soir'],['ovale','jour'],['automne','jour'],['triovale','nuit'],['sel','jour']]),
  cup('c6','Saison Sportives','Cinq circuits, cinq ambiances','ardennes',cat('Sportive'),['m3','rs5','m4','c8c','gt3','e46'],32000,'import',.91,[['gp','averse'],['ardennes','pluie'],['automne','soir'],['riviera','jour'],['dunes','nuit']]),
- cup('c8','Saison Supercars','Plus de 500 chevaux, aucun répit','dunes',cat('Supercar','Concept-car'),['r8','viper','amggt','m720','svj','gallardo','f40'],44000,'prestige',.92,[['dunes','nuit'],['baie','soir'],['ardennes','jour'],['metropole','nuit'],['gp','soir'],['rocade','nuitp']]),
+ cup('c8','Saison Supercars','Plus de 500 chevaux, aucun répit','dunes',cat('Supercar','Concept-car'),['r8','viper','amggt','m720','svj','gallardo','f40'],44000,'prestige',.92,[['dunes','nuit'],['baie','soir'],['ardennes','jour'],['tokyo','nuit'],['gp','soir'],['rocade','nuitp']]),
  cup('c10','Saison Hypercars','Lignes droites sans fin','sel',cat('Hypercar'),['veyron','chiron','ccx','gemera','p1','senna'],62000,'prestige',.93,[['sel','jour'],['baie','nuit'],['ardennes','soir'],['rocade','nuit'],['speedway','soir'],['dunes','jour']]),
  cup('c11','Saison Formule 1','Six Grands Prix en monoplace','gp',cat('Formule 1'),['mp4','mcl35','gulf22','w14','fw16'],70000,'prestige',.935,[['gp','jour'],['dunes','nuit'],['automne','averse'],['ardennes','pluie'],['metropole','soir'],['gp','soir']]),
  cup('c13','Saison NASCAR','24 pilotes, trois anneaux, aspiration et coups de portière','speedway',['nascar','mustcup','monte','charger','camaro70','challenger'],['nascar','mustcup','monte'],50000,'prestige',.925,[['ovale','jour'],['triovale','soir'],['speedway','jour'],['ovale','nuit'],['triovale','jour'],['speedway','nuit']]),
  // grands événements, toutes catégories
- cup('c7','Tour d’Italie','Riviera, collines et village de pierre','riviera',cat('Classique','Sportive','Supercar'),['gallardo','c8c','grantur','svj','giulia'],36000,'import',.91,[['riviera','soir'],['toscane','jour'],['alpes','jour'],['toscane','soir']]),
+ cup('c7','Tour d’Italie','Riviera, collines et village de pierre','riviera',cat('Classique','Sportive','Supercar'),['gallardo','c8c','grantur','svj','giulia'],36000,'import',.91,[['riviera','soir'],['toscane','jour'],['stelvio','jour'],['toscane','soir']]),
  cup('c9','Autour du monde','Six pays, six routes','ile',null,['skyline','gt3','r8','delta','mustang'],52000,'prestige',.915,[['ile','jour'],['islande','soir'],['canyon','jour'],['neige','jour'],['andes','jour'],['highlands','averse']]),
  cup('c12','La Couronne','Six courses, les meilleurs pilotes, une seule couronne','ardennes',null,['senna','p1','chiron','zondar','centenario'],110000,'prestige',.945,[['jp','soir'],['alpes','jour'],['riviera','jour'],['sel','soir'],['boucle','averse'],['rocade','nuitp']])];
 // Carrière : dans chaque catégorie, Coupe (3 courses), Saison (5 ou 6), puis Masters (4 courses, 18 pilotes, une voiture à gagner).
@@ -85,13 +85,26 @@ const RV=[
  R('mustcup','Travis','#c21f1f','speedway','soir','Aspiration, patience, et au dernier virage : tout.','C’est exactement ce que tu m’as fait.'),
  R('f40','Lorenzo','#c21f1f','toscane','soir','Pas d’aide, pas de radio, pas de pitié.','Elle a choisi. On ne discute pas avec elle.'),
  R('fw16','Bruno','#1b4fb0','gp','jour','Dix cylindres et une boîte à la main. Le reste, c’est toi.','Tu l’as respectée. C’est tout ce que je demandais.'),
- R('w14','Lena','#7a868f','metropole','soir','Mille chevaux, huit cents kilos. Tu cligneras des yeux après.','J’ai cligné des yeux. Tu étais déjà devant.')];
+ R('w14','Lena','#7a868f','metropole','soir','Mille chevaux, huit cents kilos. Tu cligneras des yeux après.','J’ai cligné des yeux. Tu étais déjà devant.'),
+ R('evo9','Rémy','#c21f1f','bourbier','jour','De la boue jusqu’aux vitres, et quatre roues qui poussent. Je suis chez moi.','Lave-la une fois par an, pas plus.'),
+ R('hako','Kenji','#c9ccd1','tokyo','nuit','Celle-là, je ne la sors que la nuit. Les néons lui vont bien.','Tu m’en as pris deux. La prochaine fois, je viens à pied.'),
+ R('swift','Zoé','#c21f1f','stelvio','jour','Une tonne, quatre cylindres et treize épingles. Bonne chance.','Treize épingles et tu ne t’es pas trompé une fois. Prends-la.'),
+ R('transam','Dixie','#16181a','canyon','jour','Un oiseau sur le capot, un V8 dessous. Le reste est de la décoration.','L’oiseau change de nid.'),
+ R('f150','Buck','#e8e8e4','bourbier','soir','Elle a sauté des dunes plus hautes que ta maison.','Vérifie quand même les amortisseurs.'),
+ R('grsupra','Haruka','#c21f1f','tokyo','nuitp','Six cylindres, la pluie, les écrans géants. Tout Tokyo regarde.','Tokyo t’a vu passer. Moi aussi.'),
+ R('lc500','Naoko','#e8e8e4','tokyo','soir','Un V8 sans turbo, au milieu de la ville. Écoute l’écho.','Continue de le faire chanter.'),
+ R('trackhawk','Maggie','#e8e8e4','andes','soir','Sept cents chevaux et un coffre pour les courses.','Garde les courses, elles sont encore dans le coffre.'),
+ R('slr','Greta','#c9ccd1','stelvio','soir','Les ailes s’ouvrent vers le haut, les virages vers le vide.','Tu as préféré les virages. Sage décision.'),
+ R('pista','Alessia','#2f6bd8','stelvio','jour','Numéro 5, comme mon premier kart. Suis-moi jusqu’au sommet.','Tu m’as attendue en haut. Quelle insolence.'),
+ R('sian','Bianca','#c79a00','tokyo','nuit','Il en existe soixante-trois. Celle-ci n’aime pas être deuxième.','Alors elle va être bien avec toi.'),
+ R('p34','Ken','#1b4fb0','gp','soir','Six roues. Oui, tu as bien compté.','Quatre freins à l’avant, et tu as quand même freiné plus tard que moi.'),
+ R('f5','Carson','#1b4fb0','sel','jour','Mille huit cents chevaux. Le désert est à peine assez long.','Le désert est à toi. Les pneus aussi, enfin, ce qu’il en reste.')];
 export const DUELS=RV.map((r,i)=>({id:'du_'+r.car,mode:'duel',i,n:r.riv,type:'duel',map:r.map,time:r.time,laps:lapOf(r.map),goal:1,sk:Math.min(.945,.865+i*.0032),riv:r.riv,rc:r.rc,opp:[r.car],prize:r.car,cars:null,cr:5000+i*1500,say:[[r.riv,r.a]],win:[[r.riv,r.b]],lose:[[r.riv,i%2?'Reviens quand tu veux, les clés restent sur la table.':'Presque. On remet ça ?']]}));
 // trois rivaux proposés à la fois : jamais bloqué sur un seul
 export const duelOpen=(S,e)=>stars(S,e.id)>0||DUELS.filter(d=>d.i<e.i&&!stars(S,d.id)).length<3;
 // ----- défis de piste : chrono, drift, course infinie sur chaque map -----
 const mk=(id,type,o)=>({id:`de_${type}_${id}`,mode:'defi',map:id,type,cars:null,goal:1,laps:1,cr:4000,time:'jour',win:[[N,'Joli. Tu peux encore viser l’étoile d’après.']],lose:[[N,'Encore une fois ? Tu connais la route, maintenant.']],...o});
-const DT={jp:'soir',rocade:'nuit',baie:'soir',metropole:'nuit',dunes:'nuit',arene:'soir',canyon:'soir',riviera:'soir'};
+const DT={jp:'soir',rocade:'nuit',baie:'soir',metropole:'nuit',tokyo:'nuit',dunes:'nuit',arene:'soir',canyon:'soir',riviera:'soir'};
 export const DEFIS=Object.keys(MAPS).map(id=>{const m=MAPS[id],t=DT[id]||'jour';return{map:id,ev:[
  mk(id,'chrono',{n:`Chrono · ${m.name}`,k:1.4,time:t,say:[[N,'Un tour. Plus tu es rapide, plus tu prends d’étoiles.']]}),
  ...(bank(id)?[]:[mk(id,'drift',{n:`Drift · ${m.name}`,full:1,lim:100,pts:4000,p2:9000,p3:16000,time:t,cr:4500,say:[[N,'Cent secondes pour marquer. Tiens la glisse : le multiplicateur monte jusqu’à cinq.']]})]),

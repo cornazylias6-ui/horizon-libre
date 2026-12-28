@@ -1,4 +1,5 @@
 // Tracés : chaque sommet = [x, z, rayon du virage, altitude, décor du tronçon qui suit]. Lignes droites et arcs, puis lissage des raccords.
+import {tracer} from './boue.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x;
 export const MAPS={
  jp:{name:'Boucle du Japon',desc:'Ville, bord de mer, forêt et col',W:5.5,s0:.55,sea:(x,z)=>{const r=Math.hypot(x,z);return cl((r-775)/65,0,1)*cl((x/(r||1)+.3)/.42,0,1)},snow:205,torii:1,
@@ -49,7 +50,7 @@ export const MAPS={
  ile:{name:'Île du corail',desc:'Tour complet d’une île : lagon, village et ancien volcan',W:5.5,s0:.4,snow:900,sea:(x,z)=>cl((Math.hypot(x,z)-960)/50,0,1),names:{cote:'Route du lagon',ville:'Village du port',col:'Vieux volcan',foret:'Jungle'},
   th:{g:[1.05,1.2,.7],f:[.8,1.1,.6],r:[.75,.72,.7],v:[1.35,1.22,1],trees:.55,leafy:1,nofir:1,tuft:'1.1,1.35,.6',palm:1,house:'#e9f0e4',roof:'#5f9aa0',rock:'#6f6a66',words:['ALOHA','SURF','CAFÉ','PLAGE','HOTEL','BAR','LAGON','PORT'],tall:.3},
   v:[[880,-200,160,8,'cote'],[820,380,170,9,'cote'],[440,800,180,8,'cote'],[-80,880,160,10,'cote'],[-480,740,90,14,'ville'],[-560,420,45,16,'ville'],[-860,300,60,12,'cote'],[-900,-180,150,14,'cote'],[-620,-560,90,30,'col'],[-420,-260,40,56,'col'],[-140,-120,45,80,'col'],[-260,200,40,100,'col'],[80,360,55,112,'col'],[330,120,50,92,'col'],[120,-180,45,70,'col'],[240,-480,60,44,'foret'],[-80,-820,90,16,'cote'],[480,-800,150,8,'cote']]},
- savane:{name:'Rallye de la savane',desc:'Piste de terre, poussière et grands espaces : la voiture bouge',W:5.5,s0:.45,snow:900,grip:.86,names:{desert:'Rallye de la savane'},
+ savane:{name:'Rallye de la savane',desc:'Piste de terre, poussière et grands espaces : la voiture bouge',W:5.5,s0:.45,snow:900,grip:.86,bosses:.6,names:{desert:'Rallye de la savane'},
   th:{sand:1,dirt:1,g:[1.45,1.12,.55],f:[1.25,1.05,.5],r:[1.4,1,.7],v:[1.4,.9,.6],trees:.1,leafy:1,nofir:1,tuft:'1.9,1.6,.7',tufts:1.3,rock:'#b98a5e'},
   v:[[-860,-640,120,20,'desert'],[-300,-860,90,26,'desert'],[80,-600,50,34,'desert'],[460,-820,80,40,'desert'],[900,-640,110,34,'desert'],[760,-240,55,28,'desert'],[980,80,80,22,'desert'],[860,520,120,18,'desert'],[480,640,60,26,'desert'],[300,920,80,18,'desert'],[-100,700,55,30,'desert'],[-160,360,45,42,'desert'],[240,260,50,50,'desert'],[420,-60,60,46,'desert'],[80,-240,45,40,'desert'],[-280,-160,60,30,'desert'],[-520,160,55,24,'desert'],[-420,520,70,22,'desert'],[-760,760,90,16,'desert'],[-1000,400,110,14,'desert'],[-820,0,90,16,'desert']]},
  highlands:{name:'Highlands',desc:'Landes, lochs et grandes bosses sous un ciel bas',W:5.5,s0:.45,snow:900,sea:x=>cl((-960-x)/60,0,1),names:{cote:'Bord du loch',foret:'Vieille forêt',col:'Route des Highlands'},
@@ -74,6 +75,18 @@ export const MAPS={
 MAPS.speedway={name:'Superspeedway d’Alabama',desc:'Quatre kilomètres d’anneau, virages géants, 24 pilotes à plus de 300 km/h',W:9,s0:.3,snow:900,laps:3,field:23,bank:.42,names:{ovale:'Superspeedway d’Alabama'},
   th:{g:[1.05,1.08,.7],f:[1,1,.7],r:[1.2,1.05,.85],v:[1.2,1.05,.85],trees:.6,tuft:'1.3,1.3,.75'},
   v:[[0,440,1100,24,'ovale'],[920,300,290,24,'ovale'],[920,-300,290,24,'ovale'],[-920,-300,290,24,'ovale'],[-920,300,290,24,'ovale']]};
+// vraie spéciale de rallye : terre détrempée, ornières, flaques, bosses et tremplins
+MAPS.bourbier={name:'Rallye du bourbier',desc:'Forêt détrempée : boue, flaques, ornières et tremplins, la voiture décolle',W:5.5,s0:.45,snow:900,grip:.84,bosses:1,names:{foret:'Rallye du bourbier'},
+  th:{dirt:1,boue:1,g:[.82,.9,.6],f:[.72,.78,.62],r:[.8,.8,.76],v:[.62,.5,.4],trees:1.15,fir:'.85,.95,.8',tuft:'1.15,1.1,.55',tufts:1.25,rock:'#6d6a5e',house:'#cbbfa6',roof:'#6a4a3c'},
+  v:[[-880,-600,90,26,'foret'],[-380,-800,80,34,'foret'],[60,-640,60,46,'foret'],[420,-840,70,40,'foret'],[900,-700,90,30,'foret'],[820,-260,60,44,'foret'],[480,-380,50,60,'foret'],[300,-60,45,72,'foret'],[720,60,70,56,'foret'],[940,420,80,40,'foret'],[640,780,90,28,'foret'],[260,560,50,40,'foret'],[-60,840,70,30,'foret'],[-300,480,45,48,'foret'],[0,200,50,62,'foret'],[-260,-120,60,54,'foret'],[-620,120,55,38,'foret'],[-540,640,70,30,'foret'],[-960,560,90,22,'foret'],[-900,0,110,24,'foret']]};
+// ville immense faite pour la nuit : avenues, ruelles à lanternes, métro aérien
+MAPS.tokyo={name:'Nuit de Tokyo',desc:'Néons, écrans géants, métro aérien et angles droits au pied de la tour',W:5.5,s0:.5,snow:900,names:{ville:'Nuit de Tokyo'},
+  th:{neon:1,g:[.62,.64,.66],f:[.62,.64,.66],r:[.8,.8,.82],v:[.7,.7,.74],trees:.25,tall:1.35},
+  v:[[-670,-510,38,12,'ville'],[-100,-510,28,12,'ville'],[-100,-310,28,13,'ville'],[340,-310,70,16,'ville'],[670,-460,75,17,'ville'],[740,-50,110,14,'ville'],[460,100,40,12,'ville'],[460,380,32,12,'ville'],[700,510,48,13,'ville'],[570,740,52,14,'ville'],[50,740,60,12,'ville'],[-50,460,30,11,'ville'],[-310,460,28,11,'ville'],[-310,670,30,12,'ville'],[-700,670,44,14,'ville'],[-740,210,60,16,'ville'],[-460,150,30,14,'ville'],[-460,-130,30,12,'ville'],[-700,-180,46,12,'ville']]};
+// grand col alpin : neuf épingles empilées à la montée, glacier au sommet, quatre épingles à la descente
+MAPS.stelvio={name:'Col du Stelvio',desc:'Treize épingles, 190 mètres de montée et la neige au sommet',W:5.5,s0:.5,snow:178,names:{foret:'Vallée des mélèzes',col:'Col du Stelvio'},
+  th:{g:[.98,1.12,.7],f:[.85,1,.7],r:[1.02,1.02,1.05],v:[1,1,1.02],trees:.8,fir:'.95,1.02,.8',tuft:'1.2,1.25,.6',rock:'#8f8d88'},
+  v:[[-820,760,100,40,'foret'],[-360,880,110,44,'foret'],[120,820,70,52,'foret'],[440,730,26,66,'col'],[110,655,26,81,'col'],[440,580,26,96,'col'],[110,505,26,111,'col'],[440,430,26,126,'col'],[110,355,26,141,'col'],[440,280,26,156,'col'],[110,205,26,171,'col'],[440,130,26,186,'col'],[130,30,60,202,'col'],[380,-240,80,218,'col'],[160,-500,70,230,'col'],[-180,-620,75,230,'col'],[-430,-430,45,214,'col'],[-230,-260,28,196,'col'],[-620,-170,28,172,'col'],[-260,-60,28,148,'col'],[-640,50,28,124,'col'],[-300,180,30,100,'col'],[-560,380,70,76,'foret'],[-900,420,90,56,'foret']]};
 const memo={};
 export function layout(id){if(memo[id])return memo[id];const m=MAPS[id],V=m.v,n=V.length,C=[];let bad='';
  for(let i=0;i<n;i++){const p=V[(i-1+n)%n],q=V[i],r=V[(i+1)%n],a=[q[0]-p[0],q[1]-p[1]],b=[r[0]-q[0],r[1]-q[1]],la=Math.hypot(...a),lb=Math.hypot(...b);a[0]/=la;a[1]/=la;b[0]/=lb;b[1]/=lb;const t=Math.atan2(a[0]*b[1]-a[1]*b[0],a[0]*b[0]+a[1]*b[1]);let R=q[2],T=R*Math.tan(Math.abs(t)/2);const mx=Math.min(la,lb)*.5;if(T>mx){bad+=` ${i}:R${R}→${Math.round(R*mx/T)}`;R*=mx/T;T=mx}C.push({q,a,b,t,R,T})}
@@ -88,4 +101,5 @@ export function layout(id){if(memo[id])return memo[id];const m=MAPS[id],V=m.v,n=
  for(let i=0;i<M;i++){const a=P[i],q=P[(i+1)%M],b=P[(i-1+M)%M],x=q.x-b.x,z=q.z-b.z,l=Math.hypot(x,z);a.tx=x/l;a.tz=z/l}
  for(let i=0;i<M;i++){const a=P[(i-2+M)%M],b=P[(i+2)%M];P[i].k=Math.atan2(a.tx*b.tz-a.tz*b.tx,a.tx*b.tx+a.tz*b.tz)/(4*len/M)}
  {const mb=m.bank||.055,ga=m.bank?80:7;let b=P.map(p=>cl(p.k*ga,-mb,mb)),w=m.bank?11:5;for(let t=0;t<2;t++)b=b.map((_,i)=>{let s=0;for(let j=-w;j<=w;j++)s+=b[(i+j+M)%M];return s/(2*w+1)});P.forEach((p,i)=>p.b=b[i])}
- return memo[id]={P,M,len,zone,bad}}
+ const tr=m.bosses?tracer(P,m):{};
+ return memo[id]={P,M,len,zone,bad,...tr}}
