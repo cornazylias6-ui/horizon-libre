@@ -37,7 +37,7 @@ export const PACKS=[
 PACKS.forEach((p,k)=>p.ev.forEach((e,i)=>{e.pk=k;e.i=i}));
 export const MOM=PACKS.flatMap(p=>p.ev);
 // voiture abîmée : la fiche du joueur est modifiée le temps du scénario
-export const modif=(sp,m)=>{if(!m)return sp;const o={...sp};for(const k in m)o[k]=o[k]*m[k];return o};
+export const modif=(sp,m)=>{if(!m)return sp;const o={...sp};for(const k in m)o[k]=(o[k]??(k==='aero'?.32:1))*m[k];return o};
 // lance une voiture déjà en vitesse
 export function lance(k,v){k.V=[k.F[0]*v,k.F[1]*v,k.F[2]*v];k.u=v;for(const w of k.wh)w.om=v/k.s.r;const R=k.ratio,red=k.s.red*Math.PI/30;let g=1;while(g<k.s.gears&&v/k.s.r*R[g-1]>red*.86)g++;k.gear=g;k.rpm=v/k.s.r*R[g-1]*30/Math.PI}
 export const etoiles=(e,r)=>{const p=r.pos;if(e.net){if(p>e.pl)return 0;const h=r.hits||0;return h<=e.net[2]?3:h<=e.net[1]?2:h<=e.net[0]?1:0}return p<=e.g[2]?3:p<=e.g[1]?2:p<=e.g[0]?1:0};

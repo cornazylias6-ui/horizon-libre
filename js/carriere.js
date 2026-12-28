@@ -92,12 +92,12 @@ const TX={duel:'Un tour, deux voitures, zéro excuse.',drift:'On te prête la vo
 const HT={jour:'jour',soir:'soir',nuit:'nuit',pluie:'pluie',nuitp:'nuitp',averse:'averse'};
 const force=(ca,c,p,j)=>{const b=c.sk+Math.min(.018,(ca.s-1)*.0025),r=rng(mix(ca.sd,ca.s,ca.m*17+ca.et,j+3))();return b-.085*(1-p.k)-.012*p.e/c.e.length+(r-.5)*.014};
 // l'épreuve suivante, au format commun du jeu
-export function epreuve(S){const ca=S.ca,c=chOf(ca.ch),a=ca.cal[ca.m],et=etapes(ca)[ca.et],car=ecu(ca)[ca.eq],len=layout(a.m).len/1000,me=ca.P.length,b={id:`carr${ca.s}_${ca.m}_${ca.et}`,mode:'carr',k:et.k,map:a.m,time:HT[a.t],laps:1,goal:3,only:1,cars:[car.v],up:devE(ca,ca.eq),col:car.c,sk:c.sk,cr:BASE[c.niv]},G=(j,x={})=>({n:ca.P[j].p,col:c.e[ca.P[j].e].c,car:c.e[ca.P[j].e].v,up:devE(ca,ca.P[j].e),sk:force(ca,c,ca.P[j],j),j,...x});
+export function epreuve(S){const ca=S.ca,c=chOf(ca.ch),a=ca.cal[ca.m],et=etapes(ca)[ca.et],car=ecu(ca)[ca.eq],len=layout(a.m).len/1000,me=ca.P.length,b={id:`carr${ca.s}_${ca.m}_${ca.et}`,mode:'carr',k:et.k,map:a.m,time:HT[a.t],laps:1,goal:3,only:1,cars:[car.v],up:devE(ca,ca.eq),mod:(REG[ca.reg]||REG.eq)[2],col:car.c,sk:c.sk,cr:BASE[c.niv]},G=(j,x={})=>({n:ca.P[j].p,col:c.e[ca.P[j].e].c,car:c.e[ca.P[j].e].v,up:devE(ca,ca.P[j].e),sk:force(ca,c,ca.P[j],j),j,...x});
  const say=[[N,CONSEIL[a.m]]];
  if(a.inv){const riv=ca.P[ca.riv??0],t=a.inv,o={...b,k:'i',inv:t,type:t,n:et.n,cr:Math.round(BASE[c.niv]*1.6),say:[[t==='duel'||t==='chasse'?riv.n:'Organisateur',t==='duel'?`On règle ça ici, ${ca.nom} ? Un tour.`:t==='chasse'?'Je pars devant. Je te garde une place à l’arrivée.':TX[t]],...say]};
   if(t==='duel'||t==='chasse')return{...o,riv:riv.p,rc:c.e[riv.e].c,opp:[c.e[riv.e].v],goal:1,head:115,gr:[G(ca.riv??0,t==='chasse'?{sk:c.sk-.04}:{})]};
   if(t==='elim')return{...o,every:24,laps:99,goal:1,full:1,gr:ordreK(ca).slice(0,9).map(j=>G(j))};
-  const r=rng(mix(ca.sd,ca.s,ca.m)),v=(t==='drift'?DRF:SHOW)[r()*(t==='drift'?DRF:SHOW).length|0],l={...o,cars:[v],up:{},col:null,full:1,opp:null};
+  const r=rng(mix(ca.sd,ca.s,ca.m)),v=(t==='drift'?DRF:SHOW)[r()*(t==='drift'?DRF:SHOW).length|0],l={...o,cars:[v],up:{},mod:null,col:null,full:1,opp:null};
   if(t==='drift')return{...l,lim:100,pts:3500,p2:8000,p3:14000};if(t==='radar')return{...l};return{...l,type:'survie',vol:1,laps:99,g1:8,g2:16,g3:26}}
  const ty=et.k==='q'||et.k==='e'?'chrono':'course',tours=Math.max(1,Math.round(c.km/len)),laps=ty==='chrono'?1:et.k==='s'||et.k==='x'?Math.max(1,Math.round(tours/2)):c.f==='end'?Math.max(3,tours):tours;
  const gr=grille(ca),n=Math.min(gr.length,MAPS[a.m].W>=7?16:12),pos=gr.indexOf(me);let L=gr.slice(0,n);if(pos>=n)L=[...gr.slice(0,n-1),me];
@@ -109,16 +109,24 @@ export function epreuve(S){const ca=S.ca,c=chOf(ca.ch),a=ca.cal[ca.m],et=etapes(
 const ordreK=ca=>ca.P.map((_,j)=>j).sort((a,b)=>ca.P[b].k-ca.P[a].k);
 // grille : qualifications, spéciales ou sprint ; sinon la valeur des pilotes, toi au milieu
 export function grille(ca){const w=ca.we||{};if(w.s)return w.s;if(w.q)return w.q;const c=chOf(ca.ch),L=ca.P.map((p,j)=>[j,force(ca,c,p,j)]).sort((a,b)=>b[1]-a[1]).map(q=>q[0]);L.splice(Math.round(L.length*.6),0,ca.P.length);return L}
+const NIVD={facile:1.045,normal:1,difficile:.965};
+// réglage de la voiture pour le week-end : vitesse de pointe contre appui
+export const REG={vit:['Vitesse','Rapide en ligne droite, moins d’appui',{vmax:1.03,mu:.988,aero:.7}],eq:['Équilibré','Rien n’est sacrifié',null],app:['Appui','Tient mieux en virage, plafonne plus tôt',{vmax:.97,mu:1.014,aero:1.35}]};
+const RAPIDE=new Set(['ovale','triovale','speedway','baie','sel','rocade','heures']),SINUE=new Set(['stelvio','touge','alpes','jp','canyon','paris','tokyo','boucle','ile','riviera','neige','metropole','arene']);
+export const regOK=m=>RAPIDE.has(m)?'vit':SINUE.has(m)?'app':'eq';
 // temps des autres pilotes en chrono, calculés sur le tour de référence de la voiture du joueur
-export function chronos(ca,ref){const c=chOf(ca.ch);return ca.P.map((p,j)=>{const f=(c.sk+.018-force(ca,c,p,j))/.075;return ref*([1,.98,.957,.935,.91,.89][c.niv]+.15*cl(f,-.12,1.4))+.6})}
+export function chronos(ca,ref,dif='normal',k){ref*=(k==='q'?.965:1)*(NIVD[dif]||1)*(1-(ca.adj||0)*.8);const c=chOf(ca.ch);return ca.P.map((p,j)=>{const f=(c.sk+.018-force(ca,c,p,j))/.075;return ref*([1,.98,.957,.935,.91,.89][c.niv]+.15*cl(f,-.12,1.4))+.6})}
 const cumul=ca=>{const e=ca.we.e||[];return[...ca.P.keys(),ca.P.length].map(j=>[j,e.reduce((a,t)=>a+t[j],0)]).sort((a,b)=>a[1]-b[1])},rangE=ca=>cumul(ca).findIndex(q=>q[0]===ca.P.length)+1;
 export const rallye=cumul;
 export function sauter(S){const ca=S.ca,et=etapes(ca)[ca.et];if(et.k==='i'){avance(ca,1);return}if(et.k!=='q')return;ca.we.q=grille(ca);ca.et++}
 function avance(ca,fini){if(fini||ca.et+1>=etapes(ca).length){ca.vues[ca.cal[ca.m].m]=(ca.vues[ca.cal[ca.m].m]||0)+1;ca.m++;ca.et=0;ca.we={};if(ca.m>=ca.cal.length)return true}else ca.et++;return false}
 // ----- arrivée : race donne l'ordre, les chocs, le temps ; retourne tout ce que l'écran de résultat affiche -----
-export function fin(S,ev,race,ref){const ca=S.ca,c=chOf(ca.ch),me=ca.P.length,B=BASE[c.niv],o={k:ev.k,bill:[],rows:[],mot:[],ok:true,p:race.pos,avant:rang(ca),m:noManche(ca)},boss=ecu(ca)[ca.eq].b,so=solo(ca),PK=so?1:.4;let w=0;const add=(t,v)=>{if(v){o.bill.push([t,Math.round(v/100)*100]);w+=Math.round(v/100)*100}};
+// les pilotes s'ajustent un peu à tes résultats : plus durs après une victoire, plus calmes après une déroute
+const ajuste=(ca,p,obj)=>{ca.adj=Math.round(cl((ca.adj||0)+(p===1?.016:p<=3?.005:p>obj+3?-.016:p>obj?-.007:0),-.06,.09)*1e3)/1e3};
+export function fin(S,ev,race,ref){const o=fin0(S,ev,race,ref);if(ev.k!=='i'&&o.p)ajuste(S.ca,o.p,S.ca.obj||6);return o}
+function fin0(S,ev,race,ref){const dif=S.diff;const ca=S.ca,c=chOf(ca.ch),me=ca.P.length,B=BASE[c.niv],o={k:ev.k,bill:[],rows:[],mot:[],ok:true,p:race.pos,avant:rang(ca),m:noManche(ca)},boss=ecu(ca)[ca.eq].b,so=solo(ca),PK=so?1:.4;let w=0;const add=(t,v)=>{if(v){o.bill.push([t,Math.round(v/100)*100]);w+=Math.round(v/100)*100}};
  if(ev.k==='i'){const st=race.stars,ok=race.ok;o.ok=ok;add(ok?'Invitation réussie':'Cachet de présence',ok?ev.cr*(.7+.15*st):B*.3);if(ok)ca.st.inv++;ca.rep+=ok?2:0;o.st=st;o.fini=avance(ca,1)}
- else if(ev.type==='chrono'){const t=race.me.fin??race.tgt,T=chronos(ca,ref);T.push(t);if(ev.k==='q'){const L=T.map((x,j)=>[j,x]).sort((a,b)=>a[1]-b[1]);ca.we.q=L.map(q=>q[0]);o.p=ca.we.q.indexOf(me)+1;o.rows=L.map(([j,x])=>({j,t:x}));if(o.p===1){ca.st.pole++;add('Pole position',B*.5)}add('Qualifications',B*.12)}
+ else if(ev.type==='chrono'){const t=race.me.fin??race.tgt,T=chronos(ca,ref,dif,ev.k);T.push(t);if(ev.k==='q'){const L=T.map((x,j)=>[j,x]).sort((a,b)=>a[1]-b[1]);ca.we.q=L.map(q=>q[0]);o.p=ca.we.q.indexOf(me)+1;o.rows=L.map(([j,x])=>({j,t:x}));if(o.p===1){ca.st.pole++;add('Pole position',B*.5)}add('Qualifications',B*.12)}
   else{(ca.we.e??=[]).push(T);const L=T.map((x,j)=>[j,x]).sort((a,b)=>a[1]-b[1]),U=cumul(ca);o.pe=L.findIndex(q=>q[0]===me)+1;o.p=U.findIndex(q=>q[0]===me)+1;o.rows=U.map(([j,x])=>({j,t:x}));add(`Spéciale, ${ord(o.pe)} temps`,B*PK*[.4,.32,.26,.2,.16][Math.min(4,o.pe-1)]);if(ca.we.e.length===3){ca.we.q=U.map(q=>q[0]);const g=PTS.map(x=>x);U.forEach(([j],i)=>{ca.pts[j]+=g[i]||0});ca.vict[U[0][0]]++;ca.st.pts+=g[o.p-1]||0;o.pts=g[o.p-1]||0;if(o.p===1)ca.st.vic++;if(o.p<4)ca.st.pod++}}avance(ca)}
  else{// classement complet : ceux qui ont couru, puis ceux qui n'étaient pas qualifiés
   const ids=race.rank.map(v=>v===race.me?me:v.j),L=[...ids,...grille(ca).filter(j=>!ids.includes(j))],P=ev.k==='s'||ev.k==='x'?PTS2:PTS,dep=ev.pos+1;o.p=ids.indexOf(me)+1;const gain=P[o.p-1]||0;L.forEach((j,i)=>{ca.pts[j]+=P[i]||0});ca.vict[L[0]]+=ev.k==='c'?1:0;o.pts=gain;o.rows=L.map((j,i)=>({j,pt:P[i]||0}));

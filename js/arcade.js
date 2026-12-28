@@ -31,5 +31,7 @@ export function board(race,ds,V){const e=$('cl');if(!race||race.st==='grid'||!ra
 // carton de présentation
 // et puissance réelle des voitures sur la grille
 function power(L){const e=$('gl');if(!L){e.className='';return}const R=L.slice().sort((a,b)=>b.pi-a.pi),me=R.findIndex(o=>o.me),n=7,a=cl(me-3,0,Math.max(0,R.length-n)),mx=R[0].ch;e.innerHTML=`<h3>${me===0?'La plus performante de la grille':`${me+1}<sup>e</sup> voiture sur ${R.length}`}</h3><ol start="${a+1}">`+R.slice(a,a+n).map(o=>`<li${o.me?' class="me"':''}><span>${o.c}</span><b>${o.ch} ch</b><i><u style="width:${o.ch/mx*100}%"></u></i></li>`).join('')+'</ol>';e.className='on'}
-export function card(a,b,c,L){power(L);$('it').innerHTML=`<small>${a}</small><h2>${b}</h2><p>${c}</p>`;$('it').className='on'}
+// grille de départ d'une course de carrière : position, pilote, voiture
+function grille(L){const e=$('gl'),me=L.findIndex(o=>o.me),n=7,a=cl(me-3,0,Math.max(0,L.length-n)),i=me+1;e.innerHTML=`<h3>Tu pars ${i===1?'en pole position':`${i}<sup>e</sup> sur ${L.length}`}</h3><ol class="gd">`+L.slice(a,a+n).map((o,j)=>`<li${o.me?' class="me"':''}><em>${a+j+1}</em><i style="background:${o.col||'#fff'}"></i><span></span><small>${o.c}</small></li>`).join('')+'</ol>';e.querySelectorAll('li span').forEach((q,j)=>q.textContent=L[a+j].n);e.className='on'}
+export function card(a,b,c,L){L?.g?grille(L):power(L);$('it').innerHTML=`<small>${a}</small><h2>${b}</h2><p>${c}</p>`;$('it').className='on'}
 export const uncard=()=>{const e=$('it');if(e.className){e.className='';$('gl').className=''}};
