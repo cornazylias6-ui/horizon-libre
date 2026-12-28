@@ -1,5 +1,6 @@
 # Horizon Libre
 Prototype de jeu de voiture (Three.js). Le jeu doit être servi en http(s), pas ouvert en double-cliquant.
+- `js/lot.js` objets gagnés dans les conteneurs (pneu, jante, vinyle, vitre, néon, peinture), `showroom.js` studio du garage
 - `js/cars.js` fiches des voitures, `physics.js` conduite, `world.js` monde, `input.js` manette/tactile/clavier, `audio.js` son, `main.js` garage et règles
 - `outils/convertir-voiture.mjs` conversion des GLB Sketchfab
 ## Crédits des modèles (CC BY 4.0, modifiés : allégés, remis à l'échelle)
@@ -33,7 +34,7 @@ Nissan Skyline R34 : Lexyc16 · Toyota Supra : Martin Trafas · Porsche 930 : Li
 - Image en 1080p par défaut, réglable dans Pause, Qualité d’image.
 
 ## Deuxième dépôt, scénarios et endurance
-- 114 voitures, 30 cartes, 22 chapitres (100 épreuves), 54 duels. Voitures ajoutées : Mazda RX-8 par buckygaming2019, Renault Clio par Sxi.Sai, BMW M3 E36 par Martin Trafas, Lotus Elise par Stéphane Agullo, Citroën DS 19 par Jitske Bauwens, Ford GT40 par Harish Ganesh, Audi R18 par Godheim (Sketchfab, CC BY 4.0, modèles allégés et réorganisés).
+- 125 voitures, 30 cartes, 23 chapitres (105 épreuves), 65 duels, 150 zones de balade. Porsche Taycan par David_Holiday, Audi RS 6 par mexiflush, Pontiac GTO 1965 par A Rem, Koenigsegg Jesko par Endercraft17, Lamborghini Diablo par Samantha Smith, Nissan 180SX par autoNgraphic, Aston Martin Valkyrie par Jojoking0611, Lamborghini Huracán par SDC PERFORMANCE™️, Renault 5 Turbo par Alex, Audi TT RS par SINNIK, Porsche 718 Cayman GT4 par ZRA Performance. Voitures ajoutées : Mazda RX-8 par buckygaming2019, Renault Clio par Sxi.Sai, BMW M3 E36 par Martin Trafas, Lotus Elise par Stéphane Agullo, Citroën DS 19 par Jitske Bauwens, Ford GT40 par Harish Ganesh, Audi R18 par Godheim (Sketchfab, CC BY 4.0, modèles allégés et réorganisés).
 - Cartes ajoutées : Paris la nuit (`js/paris.js`), Touge d’Izu et Circuit des 24 Heures (`js/montagne.js`).
 - `js/scenes.js` : les scénarios. `js/endur.js` : usure des pneus et arrêt au stand.
 - `js/pack.js` : fichiers lus dans le dépôt [horizon-libre-2](https://github.com/cornazylias6-ui/horizon-libre-2). S’il ne répond pas, le jeu prend ses versions légères. `outils/liste.py` attend les deux dépôts côte à côte.

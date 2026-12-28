@@ -1,33 +1,27 @@
-// Garage : studio sombre, rampes lumineuses au plafond, sol poli qui reflète la voiture. Tout est construit ici, sans photo.
+// Garage : studio photo clair. Un fond courbe sans arête, un grand plafond lumineux, un sol poli qui reflète la voiture.
 import * as T from 'three';import {canvas} from './world.js';
 export function showroom(rd,mobile){
- const g=new T.Group(),H=4.6,L=11,basic=(o)=>new T.MeshBasicMaterial(o);
- // --- plafond : quatre longues rampes, réunis dans un seul maillage
- const bars=()=>{const p=[],ix=[];for(const x of[-4.6,-1.55,1.55,4.6]){const i=p.length/3,w=.2;p.push(x-w,0,-7.5,x+w,0,-7.5,x+w,0,7.5,x-w,0,7.5);ix.push(i,i+1,i+2,i,i+2,i+3)}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setIndex(ix);return q};
- const hexG=bars(),hexM=basic({color:new T.Color(1.5,1.55,1.62),side:T.DoubleSide}),hex=new T.Mesh(hexG,hexM);hex.position.y=H-.12;g.add(hex);
- const ceil=new T.Mesh(new T.PlaneGeometry(L*2,L*2).rotateX(Math.PI/2),basic({map:canvas(256,256,(c,w)=>{const q=c.createRadialGradient(w/2,w/2,10,w/2,w/2,w*.62);q.addColorStop(0,'#35191f');q.addColorStop(.55,'#200e13');q.addColorStop(1,'#12070a');c.fillStyle=q;c.fillRect(0,0,w,w)})}));ceil.position.y=H;g.add(ceil);
- // --- murs peints : lames verticales éclairées par le haut, plinthe rouge
- const wall=(draw)=>{const t=canvas(2048,428,(c,w,h)=>{h=428;const q=c.createLinearGradient(0,0,0,h);q.addColorStop(0,'#5a2c36');q.addColorStop(.25,'#3e1d26');q.addColorStop(.7,'#271218');q.addColorStop(1,'#1a0b10');c.fillStyle=q;c.fillRect(0,0,w,h);for(let x=0;x<w;x+=64){c.fillStyle='rgba(0,0,0,.28)';c.fillRect(x,0,2,h);c.fillStyle='rgba(255,255,255,.05)';c.fillRect(x+5,0,2,h)}const e=c.createLinearGradient(0,0,w,0);e.addColorStop(0,'rgba(0,0,0,.45)');e.addColorStop(.18,'rgba(0,0,0,0)');e.addColorStop(.82,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=e;c.fillRect(0,0,w,h);draw?.(c,w,h);const r=c.createLinearGradient(0,h-60,0,h);r.addColorStop(0,'rgba(255,240,215,0)');r.addColorStop(1,'rgba(240,165,140,.34)');c.fillStyle=r;c.fillRect(0,h-60,w,60);c.fillStyle='#ffd8c4';c.fillRect(0,h-7,w,5)});t.anisotropy=4;return basic({map:t})};
- const sign=(c,w,h)=>{c.fillStyle='#f0a58c';c.fillRect(w*.12,h*.64,w*.16,h*.01);c.font='800 74px Archivo,Impact,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillStyle='#f7eee3';c.fillText('HORIZON LIBRE',w*.12,h*.52)};
- const doors=(c,w,h)=>{for(const x of[w*.2,w*.5,w*.8]){const a=300,y=86;c.fillStyle='#16080c';c.fillRect(x-a/2-10,y-10,a+20,h-y+10);for(let i=0;i<18;i++){const Y=y+i*(h-y)/18;const q=c.createLinearGradient(0,Y,0,Y+19);q.addColorStop(0,'#4e222d');q.addColorStop(.5,'#381922');q.addColorStop(1,'#200e13');c.fillStyle=q;c.fillRect(x-a/2,Y,a,17)}c.fillStyle='#f0a58c';c.fillRect(x-a/2,y-26,a,4)}};
- const pics=(c,w,h)=>{c.fillStyle='rgba(240,165,140,.5)';c.fillRect(0,h*.62,w,h*.006)};
- [[0,-L,0,sign],[0,L,Math.PI,doors],[-L,0,Math.PI/2,pics],[L,0,-Math.PI/2,doors]].forEach(([x,z,r,d])=>{const m=new T.Mesh(new T.PlaneGeometry(L*2,H),wall(d));m.position.set(x,H/2,z);m.rotation.y=r;g.add(m)});
- // --- piliers lumineux d'angle
- for(const[x,z]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const m=new T.Mesh(new T.BoxGeometry(.09,H-.5,.09),basic({color:new T.Color(1.3,1.34,1.4)}));m.position.set(x*(L-.5),H/2,z*(L-.5));g.add(m)}
- // --- mobilier : servantes, pile de pneus, pont
- const std=(color,roughness=.5,metalness=.2)=>new T.MeshStandardMaterial({color,roughness,metalness}),red=std('#6d1f2c',.35,.3),blk=std('#15171a',.6),met=std('#8f959c',.35,.8);const box=(w,h,d,m,x,y,z,p=g)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
- const chest=(x,z,ry,m)=>{const q=new T.Group();q.position.set(x,0,z);q.rotation.y=ry;box(1.5,.95,.6,m,0,.62,0,q);box(1.54,.05,.64,blk,0,1.12,0,q);for(let i=0;i<5;i++){box(1.38,.012,.02,blk,0,.3+i*.17,.3,q);box(1,.022,.03,met,0,.37+i*.165,.31,q)}for(const a of[-.6,.6])box(.12,.14,.12,blk,a,.07,.1,q);g.add(q)};
- chest(-6.4,-9.6,0,red);chest(-4.7,-9.6,0,blk);chest(9.7,-4,-Math.PI/2,red);chest(-9.7,4.5,Math.PI/2,red);chest(-9.7,2.8,Math.PI/2,blk);
- const tg=new T.TorusGeometry(.25,.1,10,28).rotateX(Math.PI/2),tm=std('#17181a',.9,0),rg=new T.CylinderGeometry(.17,.17,.16,18),N=[];for(const[x,z,n]of[[5.6,-9.5,4],[6.4,-9.7,3],[7.1,-9.4,4],[-9.6,-5,4],[-9.4,-5.8,3],[9.6,5.5,4]])for(let i=0;i<n;i++)N.push([x+(i%2)*.03,.11+i*.2,z]);const ti=new T.InstancedMesh(tg,tm,N.length),ri=new T.InstancedMesh(rg,met,N.length),M=new T.Matrix4();N.forEach((p,i)=>{M.setPosition(...p);ti.setMatrixAt(i,M);ri.setMatrixAt(i,M)});g.add(ti,ri);
- // --- sol : résine polie, laisse voir le reflet de la voiture placé dessous
- const ft=canvas(1024,1024,(c,w)=>{c.fillStyle='#2e2325';c.fillRect(0,0,w,w);for(let i=0;i<5200;i++){const a=Math.random();c.fillStyle=a<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.018)';const r=2+Math.random()*26;c.beginPath();c.arc(Math.random()*w,Math.random()*w,r,0,7);c.fill()}c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=2;for(const q of[.25,.5,.75]){c.beginPath();c.moveTo(w*q,0);c.lineTo(w*q,w);c.moveTo(0,w*q);c.lineTo(w,w*q);c.stroke()}
-  const k=w/(L*2);c.strokeStyle='rgba(240,165,140,.75)';c.lineWidth=2.5;c.strokeRect(w/2-1.75*k,w/2-3.1*k,3.5*k,6.2*k)});ft.anisotropy=8;
- const floor=new T.Mesh(new T.PlaneGeometry(L*2,L*2).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:ft,roughness:.26,metalness:.1,transparent:true,opacity:.8}));floor.receiveShadow=true;floor.renderOrder=-1;g.add(floor);const under=new T.Mesh(new T.PlaneGeometry(L*2,L*2).rotateX(-Math.PI/2),basic({color:'#160a0e'}));under.position.y=-4.7;g.add(under);
- // reflet du plafond dans le sol
- const hr=new T.Mesh(hexG,basic({color:new T.Color(.55,.57,.6),side:T.DoubleSide}));hr.position.y=-H;g.add(hr);
- // --- éclairage : la lumière de la scène vient du plafond lui-même
- const es=new T.Scene();const h2=new T.Mesh(hexG,basic({color:new T.Color(15,15.5,16.5),side:T.DoubleSide}));h2.position.y=H-.12-1.1;es.add(h2);const soft=new T.Mesh(new T.PlaneGeometry(9,12).rotateX(Math.PI/2),basic({color:new T.Color(1.5,1.5,1.5)}));soft.position.y=H-1.05;es.add(soft);for(const o of g.children)if(o.isMesh&&o.material.isMeshBasicMaterial&&o!==hex&&o!==hr&&o!==under){const c=o.clone();c.position.y-=1.1;es.add(c)}const ef=new T.Mesh(new T.PlaneGeometry(L*2,L*2).rotateX(-Math.PI/2),basic({color:'#504b4b'}));ef.position.y=-1.1;es.add(ef);
- const tmn=rd.toneMapping;rd.toneMapping=T.NoToneMapping;const pm=new T.PMREMGenerator(rd),env=pm.fromScene(es,.01,.1,60).texture;pm.dispose();rd.toneMapping=tmn;
- const key=new T.DirectionalLight('#fff',1.5);key.position.set(1.8,8,1.2);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=10;key.shadow.normalBias=.03;key.shadow.bias=-.0005;Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:14});g.add(key);
- const lm=[];for(const o of g.children)if(o.isMesh&&o.material.isMeshBasicMaterial&&o!==under&&o!==hex)lm.push([o.material,o.material.color.clone()]);
- return{g,env,hexM,dim(k){hexM.color.setRGB(1.5*k,1.55*k,1.62*k);for(const[m,c]of lm)m.color.copy(c).multiplyScalar(k);key.intensity=1.5*k}}}
+ const g=new T.Group(),H=6.4,R=11.4,basic=o=>new T.MeshBasicMaterial(o);
+ // fond : ciel de studio, plus clair à l'horizon, raccordé au sol sans couture
+ const FOND=[[0,'#e9edf1'],[.1,'#eef1f4'],[.3,'#dde3e9'],[.62,'#bcc6d0'],[1,'#98a4b1']];
+ const wt=canvas(16,512,(c,w,h)=>{const q=c.createLinearGradient(0,h,0,0);for(const[s,k]of FOND)q.addColorStop(s,k);c.fillStyle=q;c.fillRect(0,0,w,h)});
+ const wall=new T.Mesh(new T.CylinderGeometry(R,R,H,72,1,true),basic({map:wt,side:T.BackSide}));wall.position.y=H/2;g.add(wall);
+ const ceil=new T.Mesh(new T.CircleGeometry(R,72).rotateX(Math.PI/2),basic({color:'#98a4b1'}));ceil.position.y=H;g.add(ceil);
+ // plafond lumineux : un caisson central et deux rampes, seules sources visibles dans les reflets
+ const pan=(L)=>{const p=[],ix=[];for(const[x,w,z]of L){const i=p.length/3;p.push(x-w,0,-z,x+w,0,-z,x+w,0,z,x-w,0,z);ix.push(i,i+1,i+2,i,i+2,i+3)}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setIndex(ix);return q};
+ const hexG=pan([[0,1.5,4.6],[-3.6,.22,5.4],[3.6,.22,5.4]]),hexM=basic({color:new T.Color(1.5,1.5,1.5),side:T.DoubleSide}),hex=new T.Mesh(hexG,hexM);hex.position.y=H-.3;g.add(hex);
+ // sol : béton ciré clair ; il se fond dans la couleur du mur vers les bords
+ const ft=canvas(1024,1024,(c,w)=>{c.fillStyle='#c5c9ce';c.fillRect(0,0,w,w);let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<2600;i++){c.fillStyle=r()<.5?'rgba(70,84,100,.018)':'rgba(255,255,255,.03)';c.beginPath();c.ellipse(r()*w,r()*w,8+r()*60,6+r()*30,r()*3,0,7);c.fill()}});ft.anisotropy=8;
+ const fm=new T.MeshStandardMaterial({map:ft,roughness:.8,metalness:0,transparent:true,opacity:.84}),floor=new T.Mesh(new T.CircleGeometry(R,72).rotateX(-Math.PI/2),fm);floor.receiveShadow=true;floor.renderOrder=-1;g.add(floor);
+ const under=new T.Mesh(new T.CircleGeometry(60,24).rotateX(-Math.PI/2),basic({color:'#cdd4db'}));under.position.y=-4.7;g.add(under);
+ const at=canvas(512,512,(c,w)=>{const q=c.createRadialGradient(w/2,w/2,w*.2,w/2,w/2,w/2);q.addColorStop(.62,'rgba(226,231,236,0)');q.addColorStop(.98,'rgba(233,237,241,1)');c.fillStyle=q;c.fillRect(0,0,w,w)});
+ const fade=new T.Mesh(new T.CircleGeometry(R,72).rotateX(-Math.PI/2),basic({map:at,transparent:true,depthWrite:false}));fade.position.y=.004;fade.renderOrder=0;g.add(fade);
+ // lumière des reflets : caissons vifs, murs plus sombres que le décor visible pour bien dessiner les volumes
+ const es=new T.Scene(),add=(geo,col,y,x=0,z=0)=>{const m=new T.Mesh(geo,basic({color:col,side:T.DoubleSide}));m.position.set(x,y,z);es.add(m);return m};
+ add(new T.SphereGeometry(14,32,20),new T.Color(.3,.33,.37),0);add(hexG,new T.Color(9,9.2,9.6),3.3);
+ const bande=(ry,w,k)=>{const m=add(new T.PlaneGeometry(w,1.5),new T.Color(k,k,k*1.03),1.7);m.position.set(Math.sin(ry)*9,1.7,Math.cos(ry)*9);m.lookAt(0,1.7,0)};bande(1.2,7,1.5);bande(-1.9,9,1.15);bande(.1,2.2,1.2);bande(3.3,5,.9);
+ add(new T.CircleGeometry(14,40).rotateX(-Math.PI/2),new T.Color(.42,.44,.47),-.9);add(new T.RingGeometry(9,14,40).rotateX(-Math.PI/2),new T.Color(.12,.13,.15),-.6);
+ const tmn=rd.toneMapping;rd.toneMapping=T.NoToneMapping;const pm=new T.PMREMGenerator(rd),env=pm.fromScene(es,.008,.1,60).texture;pm.dispose();rd.toneMapping=tmn;
+ const key=new T.DirectionalLight('#fff',1.7);key.position.set(1.6,8,1.4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=12;key.shadow.normalBias=.03;key.shadow.bias=-.0005;Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:14});g.add(key);
+ const lm=[wall,ceil,under,fade].map(o=>[o.material,o.material.color.clone()]);
+ return{g,env,hexM,dim(k){const q=k<1?k*k*.55+k*.45:k;hexM.color.setScalar(1.5*q);for(const[m,c]of lm)m.color.copy(c).multiplyScalar(q);key.intensity=1.7*q}}}
