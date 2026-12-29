@@ -1,6 +1,6 @@
 // Écrans de chargement : des voitures filmées en studio, tirées au sort. L'image fixe arrive d'abord, le film ensuite ; en mode allégé ou sans réseau, l'image suffit.
 import {PACK3} from './pack.js';
-export const FILMS=["chiron","gt3","huracan","nascar","p1","skyline","stratos","supra","svj","w14"];
+export const FILMS=["c8","cgt","chiron","db11","f40","gt3","gtr","huracan","jesko","m4","m720","nascar","nsx","p1","rs6","rwb","s1","sian","skyline","stratos","supra","svj","valkyrie","veyron","viper","w14"];
 const $=id=>document.getElementById(id),vu=[],S={};
 export const poses=L=>{S.L=L};
 const sort=L=>{const l=L.filter(f=>!vu.includes(f)),f=(l.length?l:L)[Math.random()*(l.length||L.length)|0];vu.push(f);if(vu.length>Math.min(12,L.length-2))vu.shift();return f};

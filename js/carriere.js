@@ -71,7 +71,7 @@ export function signer(S,i){const ca=S.ca,o=ca.off[i];debut(ca,chOf(o.ch),o.eq)}
 function debut(ca,c,eq){const av=ca.P||[],rv=ca.riv!==undefined?av[ca.riv]:null,nb=ca.his.filter(h=>h.ch===c.id).length;
  // les rivaux qui te ressemblent te suivent dans le nouveau championnat
  const garde=ca.ch&&ca.ch!==c.id?av.filter(p=>p.p!==chOf(ca.ch).star[1]).sort((a,b)=>(b===rv)-(a===rv)||b.k-a.k).slice(0,3).map(p=>({...p,k:p.k*.85})):ca.ch===c.id?av.filter(p=>p.p!==c.star[1]).slice(0,np(c)-5):[];
- ca.ch=c.id;ca.eq=eq;ca.off=null;ca.bil=null;ca.P=plateau(c,ca.s,eq,garde);ca.cal=agenda(ca,c);ca.m=0;ca.et=0;ca.we={};ca.pts=Array(ca.P.length+1).fill(0);ca.vict=Array(ca.P.length+1).fill(0);ca.av=nb;ca.sp=null;ca.ser=0;ca.gs=0;ca.obj=solo(ca)?[8,5,3][Math.min(2,nb)]:cl(Math.round((eq+.8)*np(c)/c.e.length),1,np(c)-2);
+ ca.ch=c.id;ca.eq=eq;ca.off=null;ca.bil=null;ca.P=plateau(c,ca.s,eq,garde);ca.cal=agenda(ca,c);ca.m=0;ca.et=0;ca.we={};ca.pts=Array(ca.P.length+1).fill(0);ca.vict=Array(ca.P.length+1).fill(0);ca.av=nb;ca.sp=null;ca.rp=null;ca.ser=0;ca.gs=0;ca.obj=solo(ca)?[8,5,3][Math.min(2,nb)]:cl(Math.round((eq+.8)*np(c)/c.e.length),1,np(c)-2);
  const r=rng(mix(ca.sd,ca.s,99)),e=ecu(ca)[eq];ca.spo=shuf(SPO.map((_,i)=>i).filter(i=>!solo(ca)||SPO[i][1]!=='devant'),r).slice(0,3);ca.riv=rivalOf(ca);act(ca,solo(ca)?`${ca.eqn} s’inscrit : ${c.n}`:`${e.n} engage ${ca.nom}`,solo(ca)?`${ca.nom} court avec sa propre voiture.`:`${e.b} vise la ${ordp(ca.obj)} place du ${c.n}.`)}
 export const ord=n=>n===1?'1er':n+'e',ordp=n=>n===1?'1re':n+'e',moi=ca=>ca.P.length,nomP=(ca,i)=>i===ca.P.length?ca.nom:`${ca.P[i].n} ${ca.P[i].p}`,eqP=(ca,i)=>i===ca.P.length?ca.eq:ca.P[i].e;
 const act=(ca,t,x)=>{ca.news.unshift({t,x,s:ca.s});ca.news.length=Math.min(ca.news.length,14)};
@@ -82,7 +82,23 @@ function rivalOf(ca){const L=clas(ca),k=L.findIndex(q=>q.i===ca.P.length);if(!ca
 export const manches=ca=>ca.cal.filter(q=>!q.inv).length,noManche=(ca,k=ca.m)=>ca.cal.slice(0,k+1).filter(q=>!q.inv).length;
 // ----- voitures : les écuries développent la leur pendant la saison ; toi, tu paies pour la tienne -----
 const KU=UPS.map(u=>u.k);
-export function devE(ca,e){const c=chOf(ca.ch);if(e===c.e.length)return ca.gar[ca.v]||{};const k=noManche(ca)-1,t=((ca.av||0)*4+Math.max(0,k)*1.6)*(1.12-.24*e/Math.max(1,c.e.length-1)),r=rng(mix(ca.sd,ca.s,e*13)),o=shuf(KU,r),d={};let p=t;for(let l=0;l<3;l++)for(const q of o)if(p>=l+1){p-=l+1;d[q]=l+1}return d}
+export function devE(ca,e){const c=chOf(ca.ch);if(e===c.e.length)return ca.gar[ca.v]||{};return eco(ca)[e].u}
+// ----- caisse des écuries : elles gagnent les mêmes primes que toi, paient les mêmes pièces, et ne gèrent pas toutes aussi bien -----
+// d : fonceur (dépense tout), prudent (garde une réserve), panier percé (mauvais choix, casse plus)
+export const GEST=['Dépense tout dès qu’elle peut','Garde toujours une réserve','Développe vite, casse souvent'];
+const MOTU={eng:'le moteur',tyr:'les pneus',wgt:'l’allègement',brk:'les freins'};
+export function eco(ca){if(ca.ec?.k===ca.ch+ca.s)return ca.ec.t;const c=chOf(ca.ch),r=rng(mix(ca.sd,ca.s,4242)),n=c.e.length,B=BASE[c.niv],m=solo(ca)&&car(ca.v)?spec(car(ca.v),ca.gar[ca.v]||{}).pi:0,ord=shuf([...Array(n).keys()],r);
+ const t=c.e.map((q,e)=>{const u={},v=car(q.v),o=shuf(KU,r),but=(m?Math.min(m,piv(q.v)+95):piv(q.v)+(ca.av||0)*14)+6-12*e/Math.max(1,n-1)+(r()-.5)*14;for(let g=0;g<9&&spec(v,u).pi<but;g++){const k=o.filter(k=>(u[k]||0)<3).sort((a,b)=>(u[a]||0)-(u[b]||0))[0];if(!k)break;u[k]=(u[k]||0)+1}return{e:arr(B*(.2+r()*1.1)),u,d:r()*3|0,h:''}});
+ /* saison déjà commencée : la caisse part de ce que l'écurie a pu gagner */ca.ec={k:ca.ch+ca.s,t,n:0};return t}
+function primes(ca,L,k){const c=chOf(ca.ch),t=eco(ca);/* la forme des pilotes monte et descend pendant la saison : un leader peut s'écrouler, un dernier se réveiller */{const z=rng(mix(ca.sd,ca.s,ca.m*19+ca.et,55));for(const p of ca.P){p.d??=(z()-.5)*.5;if(z()<.14)p.d=(z()-.5)*.8;if(ca.m===ca.cal.length>>1&&k==='c'&&z()<.4)p.d=-Math.sign(p.f||p.d)*(.25+z()*.25);p.f=cl((p.f||0)*.96+p.d+(z()-.5)*.35,-1,1)}}const B=BASE[c.niv],q=k==='c'||k==='x'?1:.45,r=rng(mix(ca.sd,ca.s,++ca.ec.n*31,7)),moiPi=car(ca.v)&&solo(ca)?spec(car(ca.v),ca.gar[ca.v]||{}).pi:0,news=[];
+ t.forEach((g,e)=>{const v=chOf(ca.ch).e[e].v,N=chOf(ca.ch).e[e].n,ps=L.map((j,i)=>eqP(ca,j)===e?i:-1).filter(i=>i>=0),pi=spec(car(v),g.u).pi;let w=ps.reduce((a,i)=>a+B*q*([1.6,1.25,1.05,.9,.8,.7,.6,.5][i]||.32),0)/Math.max(1,ps.length);
+  /* un partenaire soutient ceux qui sont loin derrière toi, et lâche ceux qui dominent */if(moiPi)w*=cl(1+(moiPi-pi)/55,.7,1.7);w*=.85+r()*.6;g.h='';g.g=Math.round(w/100)*100;g.e+=g.g;const x=r(),ks=KU.filter(k=>g.u[k]>0),z=ks[r()*ks.length|0];
+  if(q===1&&x<(g.d===2?.2:.1)&&z){g.u[z]--;g.h=`Casse : ${MOTU[z]} à refaire`;news.push([3,`${N} : grosse casse`,`${MOTU[z][0].toUpperCase()+MOTU[z].slice(1)} n’a pas tenu. La voiture sera moins bonne à la prochaine course.`])}
+  else if(q===1&&x<.27){const d=arr(B*(.4+r()*.5));g.e=Math.max(0,g.e-d);g.h='Accident, réparations payées'}
+  else if(q===1&&x>.93){const d=arr(B*(.6+r()*.7));g.e+=d;g.h='Nouveau sponsor';news.push([2,`${N} signe un sponsor`,'L’argent va partir dans la voiture, tout le monde le sait.'])}
+  const res=g.d===1?B*.8:0;let ach=0;for(let n=0;n<2;n++){const L2=KU.filter(k=>(g.u[k]||0)<3).sort((a,b)=>(g.u[a]||0)-(g.u[b]||0)+(r()-.5)*(g.d===2?4:1.5)),k=L2[0];if(!k)break;const p=cout(v,g.u[k]||0);if(g.e-res<p||r()<.16)break;g.e-=p;g.u[k]=(g.u[k]||0)+1;ach++;g.h=g.h||`A amélioré ${MOTU[k]}`;if(n===0)news.push([1,`${N} améliore ${MOTU[k]}`,`Indice ${spec(car(v),g.u).pi} après les travaux.`])}
+  if(!g.h&&!ach)g.h=KU.every(k=>g.u[k]>2)?'Voiture au maximum':'Économise'});
+ news.sort((a,b)=>b[0]-a[0]);for(const n of news.slice(0,2))act(ca,n[1],n[2]);return news.slice(0,3).map(n=>n[1])}
 // voiture de référence des chronos : celle d'une écurie du milieu
 export const refV=ca=>{const e=chOf(ca.ch).e.length>>1;return[chOf(ca.ch).e[e].v,devE(ca,e)]};
 // ----- étapes d'un week-end -----
@@ -90,14 +106,18 @@ const ETQ={q:'Qualifications',s:'Sprint',c:'Course',e:'Spéciale',x:'Rallycross'
 export function etapes(ca,a=ca.cal[ca.m]){if(a.inv)return[{k:'i',n:INV.find(q=>q[0]===a.inv)[1]}];const f=chOf(ca.ch).f;return(f==='ral'?['e','e','e','x']:f==='sprint'?['q','s','c']:['q','c']).map((k,i)=>({k,n:k==='e'?`Spéciale ${i+1}`:ETQ[k]}))}
 const TX={duel:'Un tour, deux voitures, zéro excuse.',drift:'On te prête la voiture. Les juges regardent l’angle, pas le chrono.',elim:'Toutes les vingt-quatre secondes, le dernier sort.',radar:'Six radars, une voiture de rêve prêtée pour la soirée.',survie:'Chaque voiture doublée te rend du temps. Tiens le plus longtemps possible.',chasse:'Il part devant. Tu as un tour pour le rattraper.'};
 const HT={jour:'jour',soir:'soir',nuit:'nuit',pluie:'pluie',nuitp:'nuitp',averse:'averse'};
-const force=(ca,c,p,j)=>{const b=c.sk+Math.min(.018,(ca.s-1)*.0025),r=rng(mix(ca.sd,ca.s,ca.m*17+ca.et,j+3))();return b-.085*(1-p.k)-.012*p.e/c.e.length+(r-.5)*.014};
+// une voiture bien développée gagne aussi du temps en qualifications et en spéciale
+const avant=(ca,c,e)=>{const L=eco(ca).map((g,i)=>spec(car(c.e[i].v),g.u).pi),m=L.reduce((a,b)=>a+b)/L.length;return L[e]===undefined?0:cl((L[e]-m)*3e-4,-.016,.016)};
+const force=(ca,c,p,j)=>{const b=c.sk+Math.min(.018,(ca.s-1)*.0025),r=rng(mix(ca.sd,ca.s,ca.m*17+ca.et,j+3))();return b-.085*(1-p.k)-.012*p.e/c.e.length+(r-.5)*.034+avant(ca,c,p.e)+(p.f||0)*.032};
 // l'épreuve suivante, au format commun du jeu
-export function epreuve(S){const ca=S.ca,c=chOf(ca.ch),a=ca.cal[ca.m],et=etapes(ca)[ca.et],car=ecu(ca)[ca.eq],len=layout(a.m).len/1000,me=ca.P.length,b={id:`carr${ca.s}_${ca.m}_${ca.et}`,mode:'carr',k:et.k,map:a.m,time:HT[a.t],laps:1,goal:3,only:1,cars:[car.v],up:devE(ca,ca.eq),mod:(REG[ca.reg]||REG.eq)[2],col:car.c,sk:c.sk,cr:BASE[c.niv]},G=(j,x={})=>({n:ca.P[j].p,col:c.e[ca.P[j].e].c,car:c.e[ca.P[j].e].v,up:devE(ca,ca.P[j].e),sk:force(ca,c,ca.P[j],j),j,...x});
+// numéro de course de chaque pilote, le même toute la saison, jamais le tien
+export const numP=(ca,j)=>{const b=(CH.indexOf(chOf(ca.ch))*7+3)%11,n=2+(j*7+b)%95;return n===(ca.num||7)?97:n};
+export function epreuve(S){const ca=S.ca,c=chOf(ca.ch),a=ca.cal[ca.m],et=etapes(ca)[ca.et],car=ecu(ca)[ca.eq],len=layout(a.m).len/1000,me=ca.P.length,b={id:`carr${ca.s}_${ca.m}_${ca.et}`,mode:'carr',k:et.k,map:a.m,time:HT[a.t],laps:1,goal:3,only:1,cars:[car.v],up:devE(ca,ca.eq),mod:(REG[ca.reg]||REG.eq)[2],col:car.c,eq:{n:car.n,i:ca.eq,no:ca.num||7},sk:c.sk,cr:BASE[c.niv]},G=(j,x={})=>({n:ca.P[j].p,col:c.e[ca.P[j].e].c,eq:{n:c.e[ca.P[j].e].n,i:ca.P[j].e,no:numP(ca,j)},car:c.e[ca.P[j].e].v,up:devE(ca,ca.P[j].e),sk:force(ca,c,ca.P[j],j),j,...x});
  const say=[[N,CONSEIL[a.m]]];
  if(a.inv){const riv=ca.P[ca.riv??0],t=a.inv,o={...b,k:'i',inv:t,type:t,n:et.n,cr:Math.round(BASE[c.niv]*1.6),say:[[t==='duel'||t==='chasse'?riv.n:'Organisateur',t==='duel'?`On règle ça ici, ${ca.nom} ? Un tour.`:t==='chasse'?'Je pars devant. Je te garde une place à l’arrivée.':TX[t]],...say]};
   if(t==='duel'||t==='chasse')return{...o,riv:riv.p,rc:c.e[riv.e].c,opp:[c.e[riv.e].v],goal:1,head:115,gr:[G(ca.riv??0,t==='chasse'?{sk:c.sk-.04}:{})]};
   if(t==='elim')return{...o,every:24,laps:99,goal:1,full:1,gr:ordreK(ca).slice(0,9).map(j=>G(j))};
-  const r=rng(mix(ca.sd,ca.s,ca.m)),v=(t==='drift'?DRF:SHOW)[r()*(t==='drift'?DRF:SHOW).length|0],l={...o,cars:[v],up:{},mod:null,col:null,full:1,opp:null};
+  const r=rng(mix(ca.sd,ca.s,ca.m)),v=(t==='drift'?DRF:SHOW)[r()*(t==='drift'?DRF:SHOW).length|0],l={...o,cars:[v],up:{},mod:null,col:null,eq:null,full:1,opp:null};
   if(t==='drift')return{...l,lim:100,pts:3500,p2:8000,p3:14000};if(t==='radar')return{...l};return{...l,type:'survie',vol:1,laps:99,g1:8,g2:16,g3:26}}
  const ty=et.k==='q'||et.k==='e'?'chrono':'course',tours=Math.max(1,Math.round(c.km*1.5/len)),laps=ty==='chrono'?1:et.k==='s'||et.k==='x'?Math.max(1,Math.round(tours/2)):c.f==='end'?Math.max(3,tours):tours;
  const gr=grille(ca),n=Math.min(gr.length,MAPS[a.m].W>=7?16:12),pos=gr.indexOf(me);let L=gr.slice(0,n);if(pos>=n)L=[...gr.slice(0,n-1),me];
@@ -124,7 +144,7 @@ function avance(ca,fini){if(fini||ca.et+1>=etapes(ca).length){ca.vues[ca.cal[ca.
 // les pilotes s'ajustent un peu à tes résultats : plus durs après une victoire, plus calmes après une déroute
 const ajuste=(ca,p,obj)=>{ca.adj=Math.round(cl((ca.adj||0)+(p===1?.016:p<=3?.005:p>obj+3?-.016:p>obj?-.007:0),-.06,.09)*1e3)/1e3};
 export function fin(S,ev,race,ref){const o=fin0(S,ev,race,ref);if(ev.k!=='i'&&o.p)ajuste(S.ca,o.p,S.ca.obj||6);return o}
-function fin0(S,ev,race,ref){const dif=S.diff;const ca=S.ca,c=chOf(ca.ch),me=ca.P.length,B=BASE[c.niv],o={k:ev.k,bill:[],rows:[],mot:[],ok:true,p:race.pos,avant:rang(ca),m:noManche(ca)},boss=ecu(ca)[ca.eq].b,so=solo(ca),PK=so?1:.4;let w=0;const add=(t,v)=>{if(v){o.bill.push([t,Math.round(v/100)*100]);w+=Math.round(v/100)*100}};
+function fin0(S,ev,race,ref){const dif=S.diff;if(ev.k==='c'||ev.k==='s'||ev.k==='x'||S.ca.et===2)S.ca.rp=clas(S.ca).map(q=>q.i);const ca=S.ca,c=chOf(ca.ch),me=ca.P.length,B=BASE[c.niv],o={k:ev.k,bill:[],rows:[],mot:[],ok:true,p:race.pos,avant:rang(ca),m:noManche(ca)},boss=ecu(ca)[ca.eq].b,so=solo(ca),PK=so?1:.4;let w=0;const add=(t,v)=>{if(v){o.bill.push([t,Math.round(v/100)*100]);w+=Math.round(v/100)*100}};
  if(ev.k==='i'){const st=race.stars,ok=race.ok;o.ok=ok;add(ok?'Invitation réussie':'Cachet de présence',ok?ev.cr*(.7+.15*st):B*.3);if(ok)ca.st.inv++;ca.rep+=ok?2:0;o.st=st;o.fini=avance(ca,1)}
  else if(ev.type==='chrono'){const t=race.me.fin??race.tgt,T=chronos(ca,ref,dif,ev.k);T.push(t);if(ev.k==='q'){const L=T.map((x,j)=>[j,x]).sort((a,b)=>a[1]-b[1]);ca.we.q=L.map(q=>q[0]);o.p=ca.we.q.indexOf(me)+1;o.rows=L.map(([j,x])=>({j,t:x}));if(o.p===1){ca.st.pole++;add('Pole position',B*.5)}add('Qualifications',B*.12)}
   else{(ca.we.e??=[]).push(T);const L=T.map((x,j)=>[j,x]).sort((a,b)=>a[1]-b[1]),U=cumul(ca);o.pe=L.findIndex(q=>q[0]===me)+1;o.p=U.findIndex(q=>q[0]===me)+1;o.rows=U.map(([j,x])=>({j,t:x}));add(`Spéciale, ${ord(o.pe)} temps`,B*PK*[.4,.32,.26,.2,.16][Math.min(4,o.pe-1)]);if(ca.we.e.length===3){ca.we.q=U.map(q=>q[0]);const g=PTS.map(x=>x);U.forEach(([j],i)=>{ca.pts[j]+=g[i]||0});ca.vict[U[0][0]]++;ca.st.pts+=g[o.p-1]||0;o.pts=g[o.p-1]||0;if(o.p===1)ca.st.vic++;if(o.p<4)ca.st.pod++}}avance(ca)}
@@ -136,7 +156,7 @@ function fin0(S,ev,race,ref){const dif=S.diff;const ca=S.ca,c=chOf(ca.ch),me=ca.
   if(!so&&ev.k!=='s')add('Salaire',B*.35);if(so&&race.hits)add('Réparations',-Math.min(5,race.hits)*B*.04);if(ev.k!=='s'){ca.rep+=Math.max(0,np(c)/2-o.p)+(o.p===1?6:0)}
   o.boss=[boss,o.p===1?pris(VIC,ca):o.p<=3?pris(POD,ca):o.p<=Math.max(ca.obj,np(c)/2)?pris(BON,ca):pris(MAL,ca)];
   const g=L[0],r2=rivalOf(ca);if(ev.k!=='s'){act(ca,g===me?`${ca.nom} s’impose : ${MAPS[ev.map].name}`:`${nomP(ca,g)} gagne : ${MAPS[ev.map].name}`,g===me?`Première place pour ${ecu(ca)[ca.eq].n}. ${nomP(ca,L[1])} finit deuxième.`:`${ca.nom} termine ${ord(o.p)}. ${ecu(ca)[eqP(ca,g)].n} jubile.`);if(r2!==ca.riv){ca.riv=r2;act(ca,`Nouveau duel : ${ca.nom} contre ${ca.P[r2].p}`,`Les deux pilotes se suivent au classement du ${c.n}.`)}}
-  if(ev.k==='s')ca.we.s=L;o.fini=avance(ca,ev.k!=='s')}
+  if(ev.k==='s')ca.we.s=L;o.eco=primes(ca,L,ev.k);o.fini=avance(ca,ev.k!=='s')}
  ca.eur+=w;ca.gs+=w;ca.st.eur=(ca.st.eur||0)+w;o.apres=rang(ca);o.w=w;if(ca.m>=ca.cal.length)bilan(S,o);return o}
 const pris=(L,ca)=>L[mix(ca.m,ca.s,ca.st.dep)%L.length];
 // ----- fin de saison -----
