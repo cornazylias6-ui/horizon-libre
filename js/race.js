@@ -32,7 +32,7 @@ const TINT=['#ffffff','#5f86ff','#ffd23c','#59d98c','#ff7ad0','#ff9a3c','#8a8f98
 // aspiration, la même pour tout le monde
 export function draft(k,all,d0){let d=0;for(const o of all){const p=o.car;if(p===k)continue;const dx=p.x-k.x,dz=p.z-k.z,a=dx*k.F[0]+dz*k.F[2];if(a>4&&a<28&&Math.abs(dx*k.L[0]+dz*k.L[2])<1.7)d=Math.max(d,.38*(1-a/34))}return d0+(d-d0)*.08}
 // ----- préparation des adversaires : chacun arrive avec sa voiture personnalisée, tirée au sort à chaque course
-const PISTE=new Set(['Formule 1','Endurance']),VIT=[['#050607',.82],['#0a0e10',.3],['#2f6bd8',.93],['#d9a441',.95],['#2fae6a',.94],['#7a3bd8',.94],['#d0304a',.94]],JAN=['#d8dadd','#2a2c2f','#0a0a0b','#b8872b','#8c5a34','#c5281c','#1470c4','#e0a83c'],NEO=['#1f6bff','#ff2413','#22ff55','#9a2bff','#ff8a12','#ff3fa4','#19e6d2','#ffc531','x'];
+const PISTE=new Set(['Formule 1','Endurance']),VIT=[['#050607',.82],['#0a0e10',.3],['#12294f',.9],['#4b3510',.92],['#0d3322',.9],['#27134a',.9],['#430f18',.9]],JAN=['#d8dadd','#2a2c2f','#0a0a0b','#b8872b','#8c5a34','#c5281c','#1470c4','#e0a83c'],NEO=['#1f6bff','#ff2413','#22ff55','#9a2bff','#ff8a12','#ff3fa4','#19e6d2','#ffc531','x'];
 const lum=h=>{const c=new T.Color(h).getHSL({},T.SRGBColorSpace);return c.l};
 export function kustom(c,team,sac){const R=Math.random,p=a=>a[R()*a.length|0],o={};// sac : couleurs pas encore prises sur la grille
  if(team)return{paint:team,fin:'gloss',deco:0,win:VIT[0],low:PISTE.has(c.cat)?0:1,equipe:1};
