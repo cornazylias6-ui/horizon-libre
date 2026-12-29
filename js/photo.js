@@ -1,6 +1,6 @@
 // Mode photo : tourner autour de la voiture au doigt, zoomer, choisir une ambiance, enregistrer l'image.
 import * as T from 'three';
-const LOOK=[['Naturel',[1,1,1]],['Chaud',[1.14,1.01,.84]],['Froid',[.9,1,1.15]],['Doré',[1.22,1.04,.74]]];
+const LOOK=[['Naturel',[1,1,1]],['Chaud',[1.14,1.01,.84]],['Froid',[.9,1,1.15]],['Doré',[1.22,1.04,.74]],['Cinéma',[1.05,1,.97],.92,.62],['Rétro',[1.12,1.02,.86],.68,.1],['Néon',[1.02,.96,1.12],1.55,.4],['Noir et blanc',[1.04,1.04,1.04],0,.5]];for(const l of LOOK){if(l[2]!==undefined){l[1].sa=l[2];l[1].co=l[3]}}
 let p=null;const q=new T.Vector3();
 export const on=()=>!!p;
 export function open(cam,car,root,say,close){const el=document.createElement('div');el.id='pho';el.innerHTML='<div class="zn" aria-label="Glisse pour tourner, pince pour zoomer"></div><div class="pb"><button data-p="x">Retour</button><button data-p="l">Ambiance<small>Naturel</small></button><label>Zoom<input type="range" min="18" max="75" value="38" data-p="z"></label><button class="p" data-p="s">Enregistrer</button></div>';document.body.append(el);
