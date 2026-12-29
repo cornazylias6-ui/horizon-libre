@@ -1,5 +1,5 @@
 // Nature scannée : rochers, parois, troncs, fougères et massifs fleuris posés le long de la route.
-import * as T from 'three';
+import * as T from 'three';import {dense} from './world.js';
 let sd=1;const R=()=>{sd=sd*48271%2147483647;return sd/2147483647},pick=a=>a[R()*a.length|0],PI=Math.PI,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const hs=(x,z)=>{const n=Math.sin(x*127.1+z*311.7)*43758.5453;return n-Math.floor(n)},vn=(x,z)=>{const a=Math.floor(x),b=Math.floor(z);let u=x-a,v=z-b;u=u*u*(3-2*u);v=v*v*(3-2*v);return(hs(a,b)*(1-u)+hs(a+1,b)*u)*(1-v)+(hs(a,b+1)*(1-u)+hs(a+1,b+1)*u)*v};
 // lots de modèles et massifs propres à chaque paysage. fl : cellules de la planche (0 ficaire, 1 fleurs blanches, 2 pervenche, 3 soucis, 4 fougère, 5 orties, 6 herbes hautes, 7 pissenlits)
@@ -9,7 +9,7 @@ const LIEUX={canyon:{k:['sec'],fl:[6,6,3],n:.45,t:'0.95,0.84,0.45'},savane:{k:['
  metropole:{k:['rue'],fl:[],n:0},tokyo:{k:['rue'],fl:[],n:0},rocade:{k:['rue'],fl:[],n:0},paris:{k:['rue'],fl:[],n:0},baie:{k:['roche'],fl:[6,7],n:.5}};
 const L=id=>LIEUX[id]||VERT;
 export async function preparer(A,loader,id){A.nat??={};const w=L(id).k;for(const k in A.nat)if(!w.includes(k)){for(const x of new Set(Object.values(A.nat[k]).flatMap(o=>[o.m.map,o.m.normalMap])))if(x){x.dispose();x.image?.close?.()}delete A.nat[k]}const seul=async k=>{if(A.nat[k])return;const g=await loader.loadAsync(`cars/nat_${k}.glb`),o={};g.scene.updateMatrixWorld(true);g.scene.traverse(m=>{if(!m.isMesh)return;let n=m;while(n.parent&&n.parent!==g.scene)n=n.parent;const G=m.geometry.clone();for(const a of['position','normal','uv']){const q=G.attributes[a],s=q.itemSize,b=new Float32Array(q.count*s),v=['getX','getY','getZ'];for(let i=0;i<q.count;i++)for(let j=0;j<s;j++)b[i*s+j]=q[v[j]](i);G.setAttribute(a,new T.BufferAttribute(b,s))}G.applyMatrix4(m.matrixWorld);G.computeBoundingBox();const b=G.boundingBox;o[n.name]={g:G,m:m.material,r:Math.max(b.max.x-b.min.x,b.max.z-b.min.z)/2,h:b.max.y,w:b.max.x-b.min.x}});A.nat[k]=o};
- await Promise.all([...w.map(k=>seul(k).catch(e=>console.warn('nature',k,e.message))),A.flore_c||!L(id).fl.length?0:new T.TextureLoader().loadAsync('img/flore_c.webp').then(t=>{t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;A.flore_c=t}).catch(()=>{})])}
+ await Promise.all([...w.map(k=>seul(k).catch(e=>console.warn('nature',k,e.message))),A.flore_c||!L(id).fl.length?0:dense('flore_c',{clamp:1}).then(t=>{t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;A.flore_c=t}).catch(()=>{})])}
 export class Nature{
  constructor(w){this.w=w;this.c=L(w.id);sd=101;for(const c of w.id)sd=(sd*31+c.charCodeAt(0))%2147483647;this.N=w.A.nat||{};this.q=new Map();this.mm=new Map()}
  get ok(){return this.c.k.some(k=>k!=='rue'&&this.N[k])}
