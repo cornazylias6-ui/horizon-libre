@@ -34,3 +34,5 @@ Nissan Skyline R34 : Lexyc16 · Toyota Supra : Martin Trafas · Porsche 930 : Li
 - `js/nature.js`, `cars/nat_*.glb`, `img/flore_c.webp` : rochers, troncs, plantes et mobilier de rue. Poly Haven (CC0), allégés.
 
 Radio : six stations (morceaux CC0 via OpenGameArt : HoliznaCC0, Ragnar Random, tricksntraps, MintoDog et d'autres, crédités dans le jeu). `js/radio.js` liste les morceaux, `js/ciels.js` les ciels de rechange ; les fichiers sont dans le dépôt `horizon-libre-2`.
+
+- Public (`snd/foule.mp3`, `snd/clameur.mp3`) : extraits remixés de « Free Crowd Cheering Sounds » par Gregor Quendel (OpenGameArt, CC BY 4.0).

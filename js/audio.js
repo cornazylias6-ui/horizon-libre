@@ -25,8 +25,10 @@ let ty;function tyres(b){const s=C.createBufferSource(),q=C.createBiquadFilter()
 let rb;export function scrape(v){if(!C||!start.nb)return;if(!rb){if(!v)return;const s=C.createBufferSource(),b=C.createBiquadFilter();s.buffer=start.nb;s.loop=true;s.playbackRate.value=.8;b.type='bandpass';b.frequency.value=820;b.Q.value=.7;rb=C.createGain();rb.gain.value=0;s.connect(b).connect(rb).connect(out);s.start()}rb.gain.setTargetAtTime(v*(.12+Math.random()*.16),C.currentTime,.04)}
 // ambiance du lieu : écho (galerie, immeubles) et public au bord de la piste
 let eg,fg;function echo(){const n=C.sampleRate*1.1|0,b=C.createBuffer(2,n,C.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/C.sampleRate*6.5)*(i<C.sampleRate*.018?0:1)}const c=C.createConvolver(),q=C.createBiquadFilter();c.buffer=b;q.type='lowpass';q.frequency.value=3600;eg=C.createGain();eg.gain.value=0;out.connect(eg).connect(q).connect(c).connect(C.destination)}
-function public_(b){const s=C.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=8.3;fg=C.createGain();fg.gain.value=0;s.connect(fg).connect(out);s.start()}
-export function lieu(e,f){if(!C)return;if(!eg)echo();const t=C.currentTime;eg.gain.setTargetAtTime(e,t,.12);fg?.gain.setTargetAtTime(f*.34,t,.25)}
+function public_(b){const s=C.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=26.3;fg=C.createGain();fg.gain.value=0;s.connect(fg).connect(out);s.start()}
+export function lieu(e,f){if(!C)return;if(!eg)echo();const t=C.currentTime;eg.gain.setTargetAtTime(e,t,.12);fg?.gain.setTargetAtTime(f*.5,t,.25)}
+// tonnerre : claquement étouffé puis roulement, en retard sur l'éclair selon la distance
+export function tonnerre(d,g,pan){if(!C||muted||!start.nb)return;const t=C.currentTime+Math.max(.1,d),P=C.createStereoPanner?C.createStereoPanner():C.createGain();if(P.pan)P.pan.value=Math.max(-.7,Math.min(.7,pan));P.connect(out);for(const[f0,f1,v,l,q,a]of[[900,120,.5,1.1,.5,.03],[190,60,1.1,4.6,.7,.12],[95,40,.9,6.2,1,.5]]){const s=C.createBufferSource(),b=C.createBiquadFilter(),n=C.createGain();s.buffer=start.nb;s.loop=true;b.type='lowpass';b.Q.value=q;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(f1,t+l);n.gain.setValueAtTime(.0001,t);n.gain.linearRampToValueAtTime(v*g,t+a);let k=t+a;for(let i=1;i<7;i++){k+=l/8;n.gain.linearRampToValueAtTime(v*g*(1-i/7.5)*(.45+Math.random()*.75),k)}n.gain.linearRampToValueAtTime(.0001,t+l);s.connect(b).connect(n).connect(P);s.start(t,Math.random());s.stop(t+l+.05)}}
 export function clameur(p=1){if(C&&!muted)play('clameur',.62*p,.97+Math.random()*.06,7000)}
 export function mute(m){muted=m;if(out)out.gain.value=m?0:.55}
 export function suspend(){MU.pause(true);C?.suspend?.()}
@@ -46,6 +48,7 @@ export function sfx(n,p=1){if(!C||muted||!start.nb)return;const t=C.currentTime+
  else if(n==='pop'){nz2(t,1900,260,'lowpass',.5*p,.075,1.4);tn(t,190,55,'square',.16*p,.07)}
  else if(n==='bov'){nz2(t,3400,1500,'bandpass',.13*p,.28,1.1,.012);nz2(t+.05,2600,900,'bandpass',.08*p,.22,2)}
  else if(n==='shift'){tn(t,120,60,'sine',.22*p,.07);nz2(t,1500,700,'bandpass',.11*p,.035,1.6)}
+ else if(n==='radio'){nz2(t,2100,1700,'bandpass',.1*p,.07,2);tn(t+.05,1180,1180,'sine',.05*p,.07);tn(t+.13,1480,1480,'sine',.05*p,.09)}
  else if(n==='tick')nz2(t,3200,1800,'bandpass',.22*p,.03,3);
  else if(n==='whoosh')nz2(t,500,2600,'bandpass',.1*p,.32,.9,.12);
  else if(n==='cash')[1319,1760,2093].forEach((f,i)=>tn(t+i*.055,f,f,'triangle',.07*p,.28))}
