@@ -44,7 +44,7 @@ void main() {`).replace('#include <roughnessmap_fragment>',`{float a=n2(vP.xz*.9
  normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),mF));
  roughnessFactor=mix(roughnessFactor,.64,mB);roughnessFactor=mix(roughnessFactor,.04,mF);}`)}
 // saleté : un même réglage pour toutes les voitures, elle monte des bas de caisse vers le toit au fil de la piste
-export const SALE={value:0};
+export const SALE={value:0},AMB={value:0};// AMB : lumière minimale d'une carrosserie, si celle du ciel manque
 export function salir(o,g){const G=o.geometry,p=G.attributes.position;if(!p||G.attributes._sa)return;const M=new T.Matrix4();o.updateMatrix();M.copy(o.matrix);let q=o.parent,w=0;if(/^wheel/.test(o.name))w=1;while(q&&q!==g){if(/^wheel/.test(q.name))w=1;q.updateMatrix();M.premultiply(q.matrix);q=q.parent}
  const n=p.count,A=new Uint8Array(n*4),v=new T.Vector3();for(let i=0;i<n;i++){v.fromBufferAttribute(p,i).applyMatrix4(M);A[i*4]=cl(v.x/2.6*255+127,0,255);A[i*4+1]=cl(v.y/2.2*255,0,255);A[i*4+2]=cl(v.z/6.4*255+127,0,255);A[i*4+3]=w*255}G.setAttribute('_sa',new T.BufferAttribute(A,4,true))}
 export const saleGL=['varying vec4 vSa;uniform float sale;float sB;float hS(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}float nS(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hS(i),hS(i+vec2(1,0)),f.x),mix(hS(i+vec2(0,1)),hS(i+1.),f.x),f.y);}\n',
