@@ -1,4 +1,4 @@
-# Horizon Libre
+# No Lift
 Prototype de jeu de voiture (Three.js). Le jeu doit être servi en http(s), pas ouvert en double-cliquant.
 - `js/lot.js` objets gagnés dans les conteneurs (pneu, jante, vinyle, vitre, néon, peinture), `showroom.js` studio du garage
 - `js/cars.js` fiches des voitures, `physics.js` conduite, `world.js` monde, `input.js` manette/tactile/clavier, `audio.js` son, `main.js` garage et règles
@@ -30,9 +30,14 @@ Nissan Skyline R34 : Lexyc16 · Toyota Supra : Martin Trafas · Porsche 930 : Li
 
 ## Mode carrière, décors et thème sombre
 - `js/carriere.js` : dix championnats, écuries, pilotes, calendrier tournant sur les 30 maps, qualifications, sprints, spéciales, sponsors, développement, transferts. Tout est gardé dans `S.ca`. `js/carvue.js` : ses écrans.
-- `js/story.js` : anciennes épreuves. Elles ne sont plus dans le menu, mais la progression passée ouvre toujours les catégories et fixe le niveau de départ de la carrière.
+- `js/story.js` : mode histoire, 23 chapitres. `js/modes.js` (fin du fichier) : une clé par chapitre, des contrats, et les voitures que chaque clé met en vente.
 - `js/nature.js`, `cars/nat_*.glb`, `img/flore_c.webp` : rochers, troncs, plantes et mobilier de rue. Poly Haven (CC0), allégés.
 
 Radio : six stations (morceaux CC0 via OpenGameArt : HoliznaCC0, Ragnar Random, tricksntraps, MintoDog et d'autres, crédités dans le jeu). `js/radio.js` liste les morceaux, `js/ciels.js` les ciels de rechange ; les fichiers sont dans le dépôt `horizon-libre-2`.
 
 - Public (`snd/foule.mp3`, `snd/clameur.mp3`) : extraits remixés de « Free Crowd Cheering Sounds » par Gregor Quendel (OpenGameArt, CC BY 4.0).
+
+## No Lift : troisième pack
+- `horizon-libre-3` : ciels en 8K, voitures en haute définition et films des écrans de chargement (`film/`). `js/film.js` choisit un film au hasard, `js/fete.js` anime les récompenses, `js/port.js` le port de nuit des conteneurs.
+- `js/crate.js`, classe `Rideau` : entrée en scène des voitures. `js/pilote.js`, `tonneau()` : seulement après un gros choc, au-delà de 160 km/h.
+- Acier et béton du port : ambientCG (CC0).

@@ -46,7 +46,7 @@ export function cupOpen(S,c){if(!c.ser)return pts(S)>=OPENS[c.id];return serOpen
 export const cupWhy=(S,c)=>!c.ser?`${OPENS[c.id]} podiums en championnat`:!serOpen(S,c.ser)?`Licence ${LIC[c.ser.lic][0]}`:`Podium en ${c.ser.cups[c.step-1].n.split(' ')[0]}`;
 // prochaine étape à courir dans une catégorie
 export const serNext=(S,r)=>r.cups.find(c=>stars(S,'cup_'+c.id)<1)||r.cups.find(c=>stars(S,'cup_'+c.id)<3)||r.cups[2];
-export function cupEv(c,i){const[map,time]=c.m[i];return{id:'cup_'+c.id,mode:'cup',cup:c,i,fl:c.fl&&MAPS[map].W>=7&&!MAPS[map].field?c.fl:0,n:`${c.n} · ${i+1}/${c.m.length}`,type:'course',end:/^c15/.test(c.id)?1:0,map,time,laps:/^c15/.test(c.id)?3:lapOf(map),goal:10,sk:c.sk,cars:c.cars,opp:c.opp,cr:Math.round(c.cr/c.m.length*.4/100)*100,boss:i===c.m.length-1&&c.m.length>4,
+export function cupEv(c,i){const[map,time]=c.m[i];return{id:'cup_'+c.id,mode:'cup',cup:c,i,fl:c.fl&&MAPS[map].W>=7&&!MAPS[map].field?c.fl:0,n:`${c.n} · ${i+1}/${c.m.length}`,type:'course',end:/^c15/.test(c.id)?1:0,map,time,laps:/^c15/.test(c.id)?4:lapOf(map),goal:10,sk:c.sk,cars:c.cars,opp:c.opp,cr:Math.round(c.cr/c.m.length*.4/100)*100,boss:i===c.m.length-1&&c.m.length>4,
  say:[[N,i?(i===c.m.length-1?'Dernière manche. C’est ici que tout se joue.':'Garde de quoi tenir jusqu’à la dernière manche : ce sont les points qui comptent.'):`${c.m.length} manches. 25 points au premier, puis 18, 15, 12, et ainsi de suite jusqu’au dixième. Une mauvaise course ne te condamne pas.`]],win:[[N,'Les points sont pris. On passe à la suite.']],lose:[[N,'On continue, rien n’est perdu.']]}}
 // classement d'un championnat en cours : S.cup[id]={i,p:{nom:points}}
 export function cupTable(S,c){const s=S.cup?.[c.id];return Object.entries(s?.p||{}).sort((a,b)=>b[1]-a[1]||(b[0]==='Toi')-(a[0]==='Toi'))}
@@ -156,3 +156,19 @@ export const TRO=[
 export const TCR=[2000,5000,10000,20000,40000],TBX=['atelier','atelier','import','import','prestige'];
 export const troLv=(S,t)=>{const v=t.v(S);return t.t.filter(x=>v>=x).length},troReady=S=>TRO.reduce((a,t)=>a+Math.max(0,troLv(S,t)-(S.tro?.[t.id]||0)),0);
 export function troClaim(S,id){const t=TRO.find(q=>q.id===id),k=S.tro?.[id]||0;if(!t||troLv(S,t)<=k)return null;(S.tro??={})[id]=k+1;S.cr+=TCR[k];Q.give(S,{box:TBX[k]});return{cr:TCR[k],box:TBX[k]}}
+
+// ----- histoire à clés : chaque chapitre garde une clé, chaque clé ouvre des voitures à l'achat -----
+for(const e of ALL){if(e.type==='course'&&e.ch)e.laps=Math.max(e.laps||1,MAPS[e.map].laps||1);const i=ALL.indexOf(e);/* contrat : une consigne en plus, un point de plus */
+ e.ct=e.type==='course'&&i%3===1?{k:'p',n:'Finir premier'}:(e.type==='course'||e.type==='duel'||e.type==='elim')&&i%2?{k:'h',n:'Trois chocs au maximum'}:{k:'r',n:'Sans rembobiner'}}
+export const ctOk=(e,r)=>e.ct.k==='p'?r.pos===1:e.ct.k==='h'?(r.hits||0)<=3:!r.rw;
+const LIBRE=505;export const CLE={};{const n=STORY.length,q=STORY.map(()=>0);STORY.forEach((c,i)=>{for(const id of c.cars)if(Q.PI[id]>LIBRE&&CLE[id]===undefined&&q[i]<6){CLE[id]=i;q[i]++}});
+ for(const c of CARS.filter(c=>Q.PI[c.id]>LIBRE&&CLE[c.id]===undefined).sort((a,b)=>Q.PI[a.id]-Q.PI[b.id])){let b=0,s=1e9;for(let i=0;i<n;i++){const v=Math.abs(Q.PI[c.id]-(515+i*(985-515)/(n-1)))/22+q[i]*1.6+(q[i]>7?50:0);if(v<s){s=v;b=i}}CLE[c.id]=b;q[b]++}}
+export const cleCars=i=>CARS.filter(c=>CLE[c.id]===i).sort((a,b)=>Q.PI[a.id]-Q.PI[b.id]).map(c=>c.id);
+export const clePts=(S,i)=>STORY[i].ev.reduce((a,e)=>a+stars(S,e.id)+(S.ctr?.[e.id]?1:0),0);
+export const cleBut=i=>Math.ceil(STORY[i].ev.length*(i?1.7+i*.025:1.4));
+export const cle=(S,i)=>clePts(S,i)>=cleBut(i)&&stars(S,STORY[i].ev.at(-1).id)>0;
+// un chapitre s'ouvre après la finale du précédent ; à partir du quatrième il faut aussi la clé d'il y a deux chapitres
+export const chOuv=(S,i)=>!i||STORY[i].ev.some(e=>stars(S,e.id))||stars(S,STORY[i-1].ev.at(-1).id)>0&&(i<3||cle(S,i-2));
+export const evOuv=(S,e)=>chOuv(S,e.ch)&&(!e.no||stars(S,e.id)>0||stars(S,STORY[e.ch].ev[e.no-1].id)>0);
+export const suite=S=>ALL.find(e=>!stars(S,e.id)&&evOuv(S,e))||ALL.find(e=>!cle(S,e.ch)&&evOuv(S,e)&&(stars(S,e.id)<3||!S.ctr?.[e.id]));
+export const achat=(S,id)=>CLE[id]===undefined||cle(S,CLE[id]);

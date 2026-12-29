@@ -23,10 +23,10 @@ export function poll(dt){I.press.clear();I.held.clear();let gp=null;try{for(cons
  const was=!!I.pad;I.pad=gp;I.lost=was&&!gp;I.found=!was&&!!gp;
  const kL=keys.KeyA||keys.ArrowLeft||T.l,kR=keys.KeyD||keys.ArrowRight||T.r,kt=(kL?1:0)-(kR?1:0);ks+=Math.max(-dt*(kt&&kt*ks>=0?3.4:9),Math.min(dt*(kt&&kt*ks>=0?3.4:9),kt-ks));
  pt=ramp(pt,Math.max(T.thr,keys.KeyW||keys.ArrowUp?1:0),3.2,7,dt);pb=ramp(pb,Math.max(T.brk,keys.KeyS||keys.ArrowDown?1:0),5,7,dt);let thr=pt,brk=pb,st=(ts+=Math.max(-dt*9,Math.min(dt*9,T.steer-ts)))||ks||T.tilt,hb=!!(T.hb||keys.Space);I.lookX=I.lookY=0;
- for(const c of I.kq||[]){const k=KM[c];if(k&&k!=='hb')I.press.add(k);const nav={ArrowUp:'nup',ArrowDown:'ndown',ArrowLeft:'nleft',ArrowRight:'nright'}[c];if(nav)I.press.add(nav)}I.kq=[];if(keys.KeyR)I.held.add('y');
+ for(const c of I.kq||[]){const k=KM[c];if(k&&k!=='hb')I.press.add(k);const nav={ArrowUp:'nup',ArrowDown:'ndown',ArrowLeft:'nleft',ArrowRight:'nright'}[c];if(nav)I.press.add(nav)}I.kq=[];if(keys.KeyR)I.held.add('y');if(keys.KeyB)I.held.add('r3');
  if(gp){const now={};gp.buttons.forEach((b,i)=>{const n=N[i];if(!n)return;const on=b.pressed||b.value>.5;now[n]=on;if(on)I.held.add(n);if(on&&!prev[n]){I.press.add(n);I.mode='pad'}});
   const x=dz(gp.axes[0]||0),y=gp.axes[1]||0;if(Math.abs(x)>.25)I.mode='pad';const t=performance.now();
   for(const[n,on]of[['nup',now.up||y<-.6],['ndown',now.down||y>.6],['nleft',now.left||(gp.axes[0]||0)<-.6],['nright',now.right||(gp.axes[0]||0)>.6]]){if(on){if(!rep[n]||t>rep[n]){I.press.add(n);rep[n]=t+(rep[n]?130:380)}}else rep[n]=0}
-  prev=now;thr=Math.max(thr,gp.buttons[7]?.value||0);brk=Math.max(brk,gp.buttons[6]?.value||0);if(x)st=Math.max(-1,Math.min(1,-x*I.sens));hb=hb||!!now.a;I.lookX=dz(gp.axes[2]||0);I.lookY=dz(gp.axes[3]||0)}else prev={};
+  prev=now;thr=Math.max(thr,gp.buttons[7]?.value||0);brk=Math.max(brk,gp.buttons[6]?.value||0);if(x){const q=Math.min(1,Math.abs(x)*I.sens),e=1+.45*Math.min(1,Math.max(0,((I.u||0)-14)/55));/* plus on va vite, plus le début de course du joystick est fin ; la butée donne toujours tout */st=-Math.sign(x)*Math.pow(q,e)};hb=hb||!!now.a;I.lookX=dz(gp.axes[2]||0);I.lookY=dz(gp.axes[3]||0)}else prev={};
  I.thr=thr<.04?0:thr;I.brk=brk<.04?0:brk;I.steer=st;I.hb=hb}
 let vt=0;export function rumble(p,ms=120){if(!I.vib||!I.pad||performance.now()<vt)return;vt=performance.now()+ms*.8;try{const a=I.pad.vibrationActuator;(a?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:p,weakMagnitude:p*.7}))?.catch?.(()=>{})}catch{}}

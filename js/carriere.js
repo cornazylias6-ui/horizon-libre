@@ -39,7 +39,7 @@ const INV=[['duel','Face-à-face'],['drift','Concours de drift'],['elim','Course
 function agenda(ca,c){const r=rng(mix(ca.sd,ca.s,CH.indexOf(c)+5)),vu=ca.vues,tri=l=>shuf([...new Set(l)],r).map(m=>[m,(vu[m]||0)-(l.filter(x=>x===m).length-1)*.6+r()*.5]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);const ms=tri(c.ca).slice(0,c.tours);for(let i=0;ms.length<c.tours;i++)ms.push(tri(c.ca)[i%new Set(c.ca).size]);const L=[],all=tri(Object.keys(MAPS).filter(m=>!ms.includes(m)));let iv=shuf(INV.map((_,i)=>i),r),k=0;
  shuf(ms,r).forEach((m,i)=>{L.push({m,t:temps(m,r,1)});if(i%2===1&&i<c.tours-1){const q=INV[iv[k%iv.length]][0];let map=all[k%all.length];if(q==='drift')map=all.find((x,j)=>j>=k&&!MAPS[x].bank&&!MAPS[x].th?.dirt)||'touge';if(q==='duel'||q==='chasse')map=all.find((x,j)=>j>=k&&!MAPS[x].bank)||'jp';if((q==='survie'||q==='radar')&&MAPS[map].th?.dirt)map=all.find((x,j)=>j>=k&&!MAPS[x].th?.dirt)||'boucle';all.splice(all.indexOf(map),1);L.push({m:map,t:temps(map,r,0),inv:q});k++}});return L}
 // ----- sponsors -----
-const SPO=[['Pneus Tarmac','propre','Finir une course sans aucun choc',1],['Café Virage','top6','Finir dans les six premiers',.7],['Banque Altitude','podium','Monter sur le podium',1.3],['Montres Kairos','grille','Partir d’une des trois premières places',1.1],['Huiles Volcan','places','Gagner trois places en course',1],['Radio Circuit','devant','Finir devant ton coéquipier',.8],['Lunettes Horizon','top3','Finir deux fois de suite dans les six premiers',1.2],['Casques Aéro','victoire','Gagner la course',2.2]];
+const SPO=[['Pneus Tarmac','propre','Finir une course sans aucun choc',1],['Café Virage','top6','Finir dans les six premiers',.7],['Banque Altitude','podium','Monter sur le podium',1.3],['Montres Kairos','grille','Partir d’une des trois premières places',1.1],['Huiles Volcan','places','Gagner trois places en course',1],['Radio Circuit','devant','Finir devant ton coéquipier',.8],['Lunettes Apex','top3','Finir deux fois de suite dans les six premiers',1.2],['Casques Aéro','victoire','Gagner la course',2.2]];
 export const spo=i=>({n:SPO[i][0],k:SPO[i][1],d:SPO[i][2],m:SPO[i][3]});const BASE=[0,4000,7000,12000,20000,32000];
 // ----- état -----
 export const actif=S=>!!S.ca?.ch;
@@ -99,7 +99,7 @@ export function epreuve(S){const ca=S.ca,c=chOf(ca.ch),a=ca.cal[ca.m],et=etapes(
   if(t==='elim')return{...o,every:24,laps:99,goal:1,full:1,gr:ordreK(ca).slice(0,9).map(j=>G(j))};
   const r=rng(mix(ca.sd,ca.s,ca.m)),v=(t==='drift'?DRF:SHOW)[r()*(t==='drift'?DRF:SHOW).length|0],l={...o,cars:[v],up:{},mod:null,col:null,full:1,opp:null};
   if(t==='drift')return{...l,lim:100,pts:3500,p2:8000,p3:14000};if(t==='radar')return{...l};return{...l,type:'survie',vol:1,laps:99,g1:8,g2:16,g3:26}}
- const ty=et.k==='q'||et.k==='e'?'chrono':'course',tours=Math.max(1,Math.round(c.km/len)),laps=ty==='chrono'?1:et.k==='s'||et.k==='x'?Math.max(1,Math.round(tours/2)):c.f==='end'?Math.max(3,tours):tours;
+ const ty=et.k==='q'||et.k==='e'?'chrono':'course',tours=Math.max(1,Math.round(c.km*1.5/len)),laps=ty==='chrono'?1:et.k==='s'||et.k==='x'?Math.max(1,Math.round(tours/2)):c.f==='end'?Math.max(3,tours):tours;
  const gr=grille(ca),n=Math.min(gr.length,MAPS[a.m].W>=7?16:12),pos=gr.indexOf(me);let L=gr.slice(0,n);if(pos>=n)L=[...gr.slice(0,n-1),me];
  // le deuxième jour, le ciel peut changer
  const tm=et.k==='q'||et.k==='s'?(/^pluie|averse|nuitp/.test(a.t)&&a.t!=='averse'?'pluie':NUIT.has(a.m)&&/nuit/.test(a.t)?'nuit':'jour'):et.k==='e'?['jour','soir',HT[a.t]][ca.et]:HT[a.t];

@@ -11,6 +11,12 @@ for d in('cars','img','musique'):
     for p,_,fs in os.walk(os.path.join(R2,d)):
         for f in sorted(fs):
             q=os.path.join(p,f);b=open(q,'rb').read();L.append(['../horizon-libre-2/'+os.path.relpath(q,R2).replace(os.sep,'/'),len(b),hashlib.sha1(b).hexdigest()[:10]])
+# troisième dépôt : ciels et voitures en haute définition ; les films restent en ligne
+R3=os.path.join(r,'..','horizon-libre-3')
+for d in('cars','img'):
+    for p,_,fs in os.walk(os.path.join(R3,d)):
+        for f in sorted(fs):
+            q=os.path.join(p,f);b=open(q,'rb').read();L.append(['../horizon-libre-3/'+os.path.relpath(q,R3).replace(os.sep,'/'),len(b),hashlib.sha1(b).hexdigest()[:10]])
 json.dump(sorted(L),open(os.path.join(r,'fichiers.json'),'w'),separators=(',',':'));print(len(L),sum(x[1]for x in L)/1e6)
 v=hashlib.sha1()
 for p in['index.html','sw.js','fichiers.json']+sorted(os.path.relpath(os.path.join(p,f),r)for p,_,fs in os.walk(os.path.join(r,'js'))for f in fs):v.update(open(os.path.join(r,p),'rb').read())

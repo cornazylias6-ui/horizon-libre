@@ -24,4 +24,6 @@ export function showroom(rd,mobile){
  const tmn=rd.toneMapping;rd.toneMapping=T.NoToneMapping;const pm=new T.PMREMGenerator(rd),env=pm.fromScene(es,.008,.1,60).texture;pm.dispose();rd.toneMapping=tmn;
  const key=new T.DirectionalLight('#fff4e0',2.3);key.position.set(1.6,8,1.4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=12;key.shadow.normalBias=.03;key.shadow.bias=-.0005;Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:14});g.add(key);
  const lm=[wall,ceil,under,fade].map(o=>[o.material,o.material.color.clone()]);
- return{g,env,hexM,hex,dim(k){const q=k<1?k*k*.55+k*.45:k;hexM.color.setScalar(1.5*q);for(const[m,c]of lm)m.color.copy(c).multiplyScalar(q);key.intensity=2.3*q}}}
+ let dq=1;const vus=[wall,ceil,under,fade,floor,hex],kc=key.color.clone();
+ // le quai emprunte la lampe du garage : le nombre de lumières ne change pas, rien n'est recompilé
+ return{g,env,hexM,hex,quai(on){for(const o of vus)o.visible=!on;const c=key.shadow.camera,r=on?8:4;c.left=c.bottom=-r;c.right=c.top=r;c.far=on?30:14;c.updateProjectionMatrix();key.color.copy(on?new T.Color('#e4edff'):kc);key.position.set(...(on?[5.5,11,5.5]:[1.6,8,1.4]));key.target.position.set(0,0,on?-3:0);key.target.updateMatrixWorld();dq=on?1.05:1;key.intensity=2.3*dq},dim(k){const q=k<1?k*k*.55+k*.45:k;hexM.color.setScalar(1.5*q);for(const[m,c]of lm)m.color.copy(c).multiplyScalar(q);key.intensity=2.3*q*dq}}}

@@ -102,6 +102,8 @@ MAPS.heures={name:'Circuit des 24 Heures',desc:'Huit kilomètres, une ligne droi
   th:{endu:1,g:[.92,1,.72],f:[.86,.92,.7],r:[.95,.93,.88],v:[1,.96,.9],trees:1.6,leafy:1},
   v:[[-740,560,60,20,'piste'],[-640,-600,120,30,'piste'],[-330,-780,60,38,'piste'],[-170,-580,60,34,'piste'],[60,-740,70,30,'piste'],[330,-980,90,28,'piste'],[960,-1010,120,26,'piste'],[985,-430,48,26,'piste'],[1035,-385,48,26,'piste'],[1045,150,48,24,'piste'],[992,196,48,24,'piste'],[1000,980,40,20,'piste'],[430,890,160,22,'piste'],[190,1020,70,24,'piste'],[30,800,38,24,'piste'],[-120,360,140,22,'piste'],[-320,570,100,20,'piste'],[-470,360,85,19,'piste'],[-560,720,60,19,'piste']]};
 const memo={};
+// tours d'une course normale : trois à six minutes selon le tracé
+for(const[k,n]of Object.entries({ovale:9,triovale:8,speedway:7,arene:4,gp:3,jp:2,baie:2,metropole:2,riviera:2,automne:2,islande:2,ardennes:2,rocade:2,tokyo:2,paris:2,heures:2,sel:2,toscane:2,dunes:2}))MAPS[k].laps=n;
 export function layout(id){if(memo[id])return memo[id];const m=MAPS[id],V=m.v,n=V.length,C=[];let bad='';
  for(let i=0;i<n;i++){const p=V[(i-1+n)%n],q=V[i],r=V[(i+1)%n],a=[q[0]-p[0],q[1]-p[1]],b=[r[0]-q[0],r[1]-q[1]],la=Math.hypot(...a),lb=Math.hypot(...b);a[0]/=la;a[1]/=la;b[0]/=lb;b[1]/=lb;const t=Math.atan2(a[0]*b[1]-a[1]*b[0],a[0]*b[0]+a[1]*b[1]);let R=q[2],T=R*Math.tan(Math.abs(t)/2);const mx=Math.min(la,lb)*.5;if(T>mx){bad+=` ${i}:R${R}→${Math.round(R*mx/T)}`;R*=mx/T;T=mx}C.push({q,a,b,t,R,T})}
  const pts=[],key=[];let L=0,s0=0;const add=(x,z,zo)=>{const l=pts[pts.length-1];if(l)L+=Math.hypot(x-l[0],z-l[1]);pts.push([x,z,L,zo])};
