@@ -1,9 +1,9 @@
-// Garage : studio photo sombre, vert profond. Un fond courbe sans arête, un grand plafond lumineux, un sol poli qui reflète la voiture.
+// Garage : studio photo sombre, gris asphalte. Un fond courbe sans arête, un grand plafond lumineux, un sol poli qui reflète la voiture.
 import * as T from 'three';import {canvas} from './world.js';
 export function showroom(rd,mobile){
  const g=new T.Group(),H=6.4,R=11.4,basic=o=>new T.MeshBasicMaterial(o);
  // fond : ciel de studio, plus clair à l'horizon, raccordé au sol sans couture
- const FOND=[[0,'#2a2e35'],[.1,'#24392f'],[.3,'#22262c'],[.62,'#15181c'],[1,'#0c0e11']];
+ const FOND=[[0,'#2a2e35'],[.1,'#262a30'],[.3,'#22262c'],[.62,'#15181c'],[1,'#0c0e11']];
  const wt=canvas(16,512,(c,w,h)=>{const q=c.createLinearGradient(0,h,0,0);for(const[s,k]of FOND)q.addColorStop(s,k);c.fillStyle=q;c.fillRect(0,0,w,h)});
  const wall=new T.Mesh(new T.CylinderGeometry(R,R,H,72,1,true),basic({map:wt,side:T.BackSide}));wall.position.y=H/2;g.add(wall);
  const ceil=new T.Mesh(new T.CircleGeometry(R,72).rotateX(Math.PI/2),basic({color:'#0c0e11'}));ceil.position.y=H;g.add(ceil);
@@ -14,7 +14,7 @@ export function showroom(rd,mobile){
  const ft=canvas(1024,1024,(c,w)=>{c.fillStyle='#4c4c4c';c.fillRect(0,0,w,w);let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<2600;i++){c.fillStyle=r()<.5?'rgba(0,0,0,.03)':'rgba(255,255,255,.012)';c.beginPath();c.ellipse(r()*w,r()*w,8+r()*60,6+r()*30,r()*3,0,7);c.fill()}});ft.anisotropy=8;
  const fm=new T.MeshLambertMaterial({map:ft,color:new T.Color(.72,.82,1.05),transparent:true,opacity:.8}),floor=new T.Mesh(new T.CircleGeometry(R,72).rotateX(-Math.PI/2),fm);floor.receiveShadow=true;floor.renderOrder=-1;g.add(floor);
  const under=new T.Mesh(new T.CircleGeometry(60,24).rotateX(-Math.PI/2),basic({color:'#121418'}));under.position.y=-4.7;g.add(under);
- const at=canvas(512,512,(c,w)=>{const q=c.createRadialGradient(w/2,w/2,w*.2,w/2,w/2,w/2);q.addColorStop(.62,'rgba(29,50,42,0)');q.addColorStop(.98,'rgba(29,50,42,1)');c.fillStyle=q;c.fillRect(0,0,w,w)});
+ const at=canvas(512,512,(c,w)=>{const q=c.createRadialGradient(w/2,w/2,w*.2,w/2,w/2,w/2);q.addColorStop(.62,'rgba(42,46,53,0)');q.addColorStop(.98,'rgba(42,46,53,1)');c.fillStyle=q;c.fillRect(0,0,w,w)});
  const fade=new T.Mesh(new T.CircleGeometry(R,72).rotateX(-Math.PI/2),basic({map:at,transparent:true,depthWrite:false}));fade.position.y=.004;fade.renderOrder=0;g.add(fade);
  // lumière des reflets : caissons vifs, murs plus sombres que le décor visible pour bien dessiner les volumes
  const es=new T.Scene(),add=(geo,col,y,x=0,z=0)=>{const m=new T.Mesh(geo,basic({color:col,side:T.DoubleSide}));m.position.set(x,y,z);es.add(m);return m};

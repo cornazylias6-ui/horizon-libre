@@ -2,15 +2,15 @@
 import * as T from 'three';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,calme=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 // --- phares des autres pilotes : une nappe de lumière qui épouse la route devant chaque voiture
-const RZ=[.1,2.6,6,11,18],RL=[.75,1.35,2.1,3.1,4.2],NR=RZ.length;
+/* lumière posée sur la route : elle multiplie ce qui est dessous (grain, peinture, neige), au lieu de le recouvrir d'un voile gris */
+const MUL={transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.DstColorFactor,blendDst:T.OneFactor,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4};
+export const nappe=()=>new T.ShaderMaterial({...MUL,uniforms:{k:{value:1}},vertexShader:'attribute vec2 q;attribute float a;varying vec3 v;void main(){v=vec3(q,a);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;uniform float k;void main(){float d=1.-min(1.,dot(v.xy,v.xy));gl_FragColor=vec4(vec3(1.,.78,.5)*d*d*v.z*k,1.);}'});
+const RZ=[.1,2.6,6,12,24],RL=[.75,1.35,2.1,3.2,5],NR=RZ.length;
 export class Faisceaux{constructor(sc,w,mob){this.w=w;this.n=mob?6:12;const n=this.n,g=this.g=new T.BufferGeometry(),q=new Float32Array(n*NR*6),ix=[];this.p=new Float32Array(n*NR*9);this.a=new Float32Array(n*NR*3);
   for(let c=0;c<n;c++)for(let r=0;r<NR;r++)for(let s=0;s<3;s++){const i=c*NR*3+r*3+s;q[i*2]=s-1;q[i*2+1]=RZ[r]/RZ[NR-1];if(r<NR-1&&s<2)ix.push(i,i+3,i+1,i+1,i+3,i+4)}
   g.setAttribute('position',new T.BufferAttribute(this.p,3).setUsage(T.DynamicDrawUsage));g.setAttribute('q',new T.BufferAttribute(q,2));g.setAttribute('a',new T.BufferAttribute(this.a,1).setUsage(T.DynamicDrawUsage));g.setIndex(ix);
-  this.m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,vertexShader:'attribute vec2 q;attribute float a;varying vec3 v;void main(){v=vec3(q,a);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:`varying vec3 v;void main(){float b=exp(-pow(v.x-.42,2.)*7.)+exp(-pow(v.x+.42,2.)*7.);float k=b*smoothstep(1.,.62,abs(v.x))*smoothstep(0.,.16,v.y)*pow(1.-v.y,1.7);gl_FragColor=vec4(vec3(1.,.9,.72)*k*v.z*.34,1.);
-#include <tonemapping_fragment>
-#include <colorspace_fragment>
-}`}));this.m.frustumCulled=false;this.m.renderOrder=3;this.m.visible=false;sc.add(this.m)}
+  this.m=new T.Mesh(g,new T.ShaderMaterial({...MUL,vertexShader:'attribute vec2 q;attribute float a;varying vec3 v;void main(){v=vec3(q,a);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:`varying vec3 v;void main(){float g=v.x-.42,h=v.x+.42,b=exp(-g*g*7.)+exp(-h*h*7.),y=clamp(1.-v.y,0.,1.),e=1.-smoothstep(.5,1.,abs(v.x));gl_FragColor=vec4(vec3(1.,.9,.74)*b*e*smoothstep(0.,.14,v.y)*y*sqrt(y)*v.z*4.2,1.);}`}));this.m.frustumCulled=false;this.m.renderOrder=3;this.m.visible=false;sc.add(this.m)}
  // L : voitures triées de la plus proche à la plus lointaine
  up(nuit,L){const M=this.m;if(!nuit){M.visible=false;return}const w=this.w,P=this.p,A=this.a;let c=0;for(const{k,nez}of L){if(c>=this.n)break;const g=w.near(k.x,k.z);if(!g||k.air)continue;const M0=w.M;const S=Math.sin(k.yaw),C=Math.cos(k.yaw);for(let r=0;r<NR;r++){const z=nez+RZ[r];for(let s=0;s<3;s++){const x=(s-1)*RL[r],i=c*NR*3+r*3+s,X=k.x+S*z+C*x,Z=k.z+C*z-S*x,dx=X-k.x,dz=Z-k.z,j=((Math.floor(g.f+(dx*w.P[g.i].tx+dz*w.P[g.i].tz)/w.ds))%M0+M0)%M0,p=w.P[j],p1=w.P[(j+1)%M0];const lat=(X-p.x)*p.tz-(Z-p.z)*p.tx;P[i*3]=X;P[i*3+1]=p.y+cl(((X-p.x)*p.tx+(Z-p.z)*p.tz)/w.ds,0,1)*(p1.y-p.y)+(p.b||0)*cl(lat,-8,8)+.05+z*.004;P[i*3+2]=Z;A[i]=1}}c++}
   this.g.setDrawRange(0,c*(NR-1)*12);M.visible=c>0;this.g.attributes.position.needsUpdate=this.g.attributes.a.needsUpdate=true}
