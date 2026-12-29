@@ -148,7 +148,7 @@ export const TRO=[
  T('de','Chasseur d’étoiles','Étoiles gagnées en défis',dS,[5,20,50,100,150]),T('jo','Rendez-vous quotidien','Défis du jour réussis',S=>S.st?.jour||0,[1,5,15,30,60]),
  T('pa','Œil de lynx','Panneaux trouvés',S=>Object.values(S.pan||{}).reduce((a,l)=>a+l.length,0),[5,25,60,120,200]),T('ow','Collectionneur','Voitures dans ton garage',S=>S.own.length,[12,20,35,50,CARS.length]),
  T('wi','Première place','Courses gagnées',S=>S.st?.win||0,[1,10,30,75,150]),T('km','Grand voyageur','Kilomètres roulés',S=>Math.floor(S.st?.km||0),[20,100,300,800,2000]),
- T('dr','Roi de la glisse','Crédits gagnés en drift',S=>S.st?.drift||0,[2000,10000,40000,100000,250000]),T('cl','Sans une rayure','Secteurs propres',S=>S.st?.clean||0,[20,100,300,800,2000]),
+ T('dr','Roi de la glisse','Points marqués en glisse',S=>S.st?.drift||0,[16000,80000,320000,800000,2000000]),T('cl','Sans une rayure','Secteurs propres',S=>S.st?.clean||0,[20,100,300,800,2000]),
  T('bo','Déballage','Conteneurs ouverts',S=>S.st?.box||0,[3,10,30,60,120]),T('ma','Tour du monde','Maps visitées',S=>Object.keys(S.vu||{}).length,[3,8,14,18,Object.keys(MAPS).length]),
  T('vm','Pied au plancher','Vitesse maximale atteinte, en km/h',S=>S.st?.vmax||0,[180,240,300,350,400]),T('su','Infatigable','Portiques passés en une course infinie',S=>S.st?.gates||0,[8,15,25,40,60]),
  T('mo','Sang-froid','Étoiles gagnées en scénarios',S=>MOM.reduce((a,e)=>a+stars(S,e.id),0),[3,10,25,40,60]),
