@@ -49,7 +49,7 @@ const genre=c=>c.cat==='Formule 1'?'f1':/NASCAR/.test(c.name)?'nas':'';
 export const ecart=(id,m)=>{const s=spec(CARS.find(q=>q.id===id));return Math.max(Math.abs(Math.log(s.ch/m.ch))/.36,Math.abs(Math.log(s.pb/m.pb))/.24)};
 export function rivaux(id,o={}){const c0=CARS.find(c=>c.id===id),m=spec(c0,o.up),r=o.r||Math.random,g=genre(c0),min=g?4:o.min||5,L=CARS.filter(c=>c.id!==id&&genre(c)===g).map(c=>c.id);
  const E=L.map(q=>[q,ecart(q,m)]).sort((a,b)=>a[1]-b[1]);let A=E.filter(q=>q[1]<=1);if(A.length<min)A=E.slice(0,min);if(o.fort){const F=A.filter(q=>spec(CARS.find(c=>c.id===q[0])).pb>m.pb);if(F.length>2)A=F}
- A=A.map(q=>q[0]);for(let i=A.length;i-->1;){const j=r()*(i+1)|0;[A[i],A[j]]=[A[j],A[i]]}return A}
+ A=A.map(q=>q[0]);for(let i=A.length;i-->1;){const j=r()*(i+1)|0;[A[i],A[j]]=[A[j],A[i]]}/* grille pleine : on complète avec les modèles suivants les plus proches, pour que personne n'ait la même voiture */if(o.n>A.length)for(const[q,d]of E){if(A.length>=o.n||d>1.8)break;if(!A.includes(q))A.push(q)}return A}
 export const near=(id,up)=>rivaux(id,{up}).slice(0,6);
 export function mission(S,k,n=1){(S.st??={})[k]=(S.st[k]||0)+n;const q=day(S).m.find(m=>m.k===k);if(q&&!q.got)q.n=Math.min(MIS[k][1],q.n+n)}
 export const ready=S=>day(S).m.filter(m=>!m.got&&m.n>=MIS[m.k][1]).length;
