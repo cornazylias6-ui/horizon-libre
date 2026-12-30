@@ -1,5 +1,6 @@
 // Application installée : plein écran, jeu gardé sur le téléphone, partie transférable. Sur claude.ai seule la sauvegarde s'affiche.
 const KEY='horizon-libre-1',$=i=>document.getElementById(i),web=!/claude|anthropic/.test(location.hostname)&&'serviceWorker'in navigator&&!self.frameElement&&self===top;
+try{navigator.storage?.persist?.()?.catch?.(()=>{})}catch{}
 const solo=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 const el=(h,p)=>{const d=document.createElement('div');d.innerHTML=h;return p.appendChild(d)};
 // ----- transfert de la partie -----

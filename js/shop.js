@@ -45,7 +45,7 @@ const SANS=new Set(['clean','radar','drift']);
 export function day(S){/* la glisse se compte en points et plus en crédits */if(!S.gpt){S.gpt=1;if(S.st?.drift)S.st.drift*=8;const m=S.day?.m?.find(q=>q.k==='drift');if(m)m.n*=8}const d=today();if(S.day?.d!==d){const L=Object.keys(MIS).filter(k=>!SANS.has(k));let s=d%2147483647;const m=[];while(m.length<3){s=s*48271%2147483647;m.push(L.splice(s%L.length,1)[0])}S.day={d,spun:0,m:m.map(k=>({k,n:0})),all:0}}for(const q of S.day.m)if(!q.got&&SANS.has(q.k)){q.k=Object.keys(MIS).find(k=>!SANS.has(k)&&!S.day.m.some(o=>o.k===k));q.n=0}return S.day}
 // voitures de puissance voisine
 /* adversaires : tirés au hasard, chacun avec sa vraie puissance, mais dans une fourchette autour de la voiture du joueur (améliorations comprises). La fourchette s'élargit seulement s'il n'y a pas assez de modèles */
-const genre=c=>c.cat==='Formule 1'?'f1':/NASCAR/.test(c.name)?'nas':'';
+export const genre=c=>c.cat==='Formule 1'?'f1':/NASCAR/.test(c.name)?'nas':'';
 export const ecart=(id,m)=>{const s=spec(CARS.find(q=>q.id===id));return Math.max(Math.abs(Math.log(s.ch/m.ch))/.36,Math.abs(Math.log(s.pb/m.pb))/.24)};
 export function rivaux(id,o={}){const c0=CARS.find(c=>c.id===id),m=spec(c0,o.up),r=o.r||Math.random,g=genre(c0),min=g?4:o.min||5,L=CARS.filter(c=>c.id!==id&&genre(c)===g).map(c=>c.id);
  const E=L.map(q=>[q,ecart(q,m)]).sort((a,b)=>a[1]-b[1]);let A=E.filter(q=>q[1]<=1);if(A.length<min)A=E.slice(0,min);if(o.fort){const F=A.filter(q=>spec(CARS.find(c=>c.id===q[0])).pb>m.pb);if(F.length>2)A=F}
