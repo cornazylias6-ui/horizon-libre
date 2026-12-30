@@ -591,6 +591,16 @@ body:has(#pho) #rad{display:none!important}#pho input::-webkit-slider-thumb{back
 @media(orientation:landscape) and (max-width:760px){.in:has(.z-jeu) .zo{width:128px}#pause:has(.z-jeu) #app,#pause:has(.z-jeu) #cred,#pause:has(.z-cmd) #test{margin-left:142px}}
 @media(min-height:700px) and (min-width:900px){.in:has(.z-jeu) .zo{width:220px}#pause:has(.z-jeu) #app,#pause:has(.z-jeu) #cred,#pause:has(.z-cmd) #test{margin-left:254px}#pause:has(.z-jeu) #app{min-height:340px}}
 @media(orientation:landscape) and (max-height:440px){#pause .in:has(.zp){padding-top:14px;padding-bottom:8px}#pause .in:has(.zp) h2{margin-bottom:6px;font-size:28px;line-height:36px}.zp nav{gap:2px}#pause .zp nav button{min-height:40px;font-size:15px}.zc{min-height:292px}}
+/* avant et après la course */
+#pause .in:has(.br){max-width:1120px}#pause .row#pr:not(:has(.bkb)):has(.p){display:flex;flex-wrap:wrap}#pause .row#pr:not(:has(.bkb)):has(.p) button{flex:1 1 auto;padding:0 16px}#pause .row#pr:not(:has(.bkb)) .p{flex-grow:2.4}
+.in4 path{stroke:#f3eee2}.in4 .ph path{stroke-width:3.6}.bm{margin:0 0 8px;font-size:19px;font-weight:800;font-stretch:112%}.bf{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 10px}.bf dt{font-size:12px;color:var(--mut)}.bf dd{margin:0;font-size:15px;font-weight:700}
+#pause .cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}#pause .cs button{position:relative;display:block;padding:8px 12px 10px;text-align:left;background:var(--pap)}#pause .cs button img{display:block;width:100%;height:74px;object-fit:contain;margin-bottom:4px}#pause .cs button b{display:block;font-size:13.5px;line-height:1.2}#pause .cs [aria-current=true]{box-shadow:inset 0 0 0 2px #d9281e;background:#262a31}
+.dl .rk{margin-top:4px}.rk li.me{background:#d9281e;color:#fff4ea}.rk .me span{color:#fff4eacc}.br .rk li{min-width:0}.br .rk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(orientation:portrait){#pause .row#pr:not(:has(.bkb)) .p{flex-basis:100%}.br:has(.dl .rk) .in4{order:-1}}
+@media(min-height:700px) and (min-width:900px){.bm{font-size:24px}.bf dd{font-size:18px}.ph{height:190px}.in4 .ph svg{height:170px}#pause .cs{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}#pause .cs button img{height:110px}.dl .rk li{padding:11px 14px;font-size:15px;grid-template-columns:30px 120px 1fr auto}}
+.dl .rk b{display:inline;color:inherit}#pause .cs>small{grid-column:1/-1}
+@media(orientation:landscape){#pause .br:has(.cs){grid-template-rows:auto 1fr}#pause .br>.cs{grid-column:1}#pause .br:has(.cs)>.in4{grid-column:2;grid-row:1/3}#pause .cs{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}#pause .cs button img{height:62px}}
+@media(min-height:700px) and (min-width:900px){#pause .cs{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}#pause .cs button img{height:100px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head>
 <body class="touch"><canvas id="c"></canvas><canvas id="vl"></canvas>
