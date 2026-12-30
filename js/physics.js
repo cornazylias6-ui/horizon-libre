@@ -23,7 +23,7 @@ export class Car{
  rewind(){const o=this.hist.pop();if(!o)return false;const{om,an,...r}=o;Object.assign(this,r);this.wh.forEach((w,i)=>{w.om=om[i];w.ang=an[i];w.pc=w.c});this.pose();return true}
  pose(){const U=rot(this.Q,0,1,0),F=rot(this.Q,0,0,1);this.U=U;this.F=F;this.L=rot(this.Q,1,0,0);this.yaw=Math.atan2(F[0],F[2]);const H=this.H,o=this.zo;this.x=this.P[0]-U[0]*H-F[0]*o;this.y=this.P[1]-U[1]*H-F[1]*o;this.z=this.P[2]-U[2]*H-F[2]*o;this.u=dot(this.V,F)}
  torque(rpm){const s=this.s,w=Math.max(rpm,700)*Math.PI/30;if(rpm>s.red)return 0;if(!s.cyl)return Math.min(s.nm,this.PW/w);const sp=cl(rpm/(s.turbo?3300:2300),0,1);const nm=s.turbo?s.nm*(.42+.2*sp+.38*this.bo):s.nm*(.6+.4*sp);return Math.min(nm,this.PW/w*(s.turbo?.55+.45*this.bo:1))}
- shift(d){const n=cl(this.gear+d,1,this.s.gears);if(n!==this.gear&&this.shiftT<=0){this.gear=n;this.shiftT=.17}}
+ shift(d){const n=cl(this.gear+d,1,this.s.gears);if(n!==this.gear&&this.shiftT<=0){this.gear=n;this.shiftT=.17*(this.s.bt||1)}}
  step(dt,inp){const s=this.s,m=s.kg,n=2,h=dt/n,H=this.H;this.pose();const V=Math.hypot(this.V[0],this.V[2]);let u=this.u;const v=dot(this.V,this.L);
   // sol, une fois par pas
   const g=this.w.ground(this.P[0],this.P[2]);this.surf=g.road?1:0;const nl=Math.hypot(g.gx,1,g.gz);this.n=[-g.gx/nl,1/nl,-g.gz/nl];

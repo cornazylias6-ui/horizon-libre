@@ -1,7 +1,7 @@
 // Carrière de pilote : saisons, championnats, écuries, contrats, sponsors, développement de la voiture, invitations, transferts.
 // La carrière a son argent (ca.eur), son garage (ca.gar) et ses licences (ca.niv) : rien ne vient du jeu libre et rien n'y retourne.
 // Tout tient dans S.ca. Ce fichier ne dessine rien : les écrans sont dans carvue.js.
-import {CARS,UPS,spec} from './cars.js';import {MAPS,layout} from './maps.js';
+import {CARS,UPS,spec,PIECES,GRP} from './cars.js';import {MAPS,layout} from './maps.js';
 export const PTS=[25,18,15,12,10,8,6,4,2,1],PTS2=[8,7,6,5,4,3,2,1];
 const N='Nora',cl=(x,a,b)=>x<a?a:x>b?b:x;
 // hasard reproductible : une saison donnée se rejoue à l'identique
@@ -34,7 +34,7 @@ export const np=c=>c.np||(c.id==='f1'?20:16);
 function plateau(c,s,eq,garde=[]){const r=rng(mix(s*7919,CH.indexOf(c)*31,c.sk*1e4|0)),n=np(c)-1,vu=new Set([c.star[1],...garde.map(p=>p.p)]),L=[{n:c.star[0],p:c.star[1],y:c.star[2],k:1}];for(const p of garde)if(L.length<n)L.push({n:p.n,p:p.p,y:p.y,k:cl(p.k,.35,.97)});while(L.length<n){const y=PAYS[r()*PAYS.length|0],g=GENS[y],q=g[1][r()*g[1].length|0];if(vu.has(q))continue;vu.add(q);L.push({n:g[0][r()*g[0].length|0],p:q,y,k:0})}
  const lib=L.filter(p=>!p.k);shuf(lib,r).forEach((p,i)=>p.k=+(.94-.9*(i+.5)/lib.length+(r()-.5)*.08).toFixed(3));
  // deux pilotes par écurie, une place gardée pour le joueur
- const pl=[...c.e.flatMap((_,i)=>[i,i]),...plus(c).flatMap((_,i)=>[i,i].map(i=>c.e.length+1+i))];pl.splice(pl.indexOf(eq),1);L.slice().sort((a,b)=>b.k+rng(mix(s,b.p.length*7+b.p.charCodeAt(0)))()*.25-a.k-rng(mix(s,a.p.length*7+a.p.charCodeAt(0)))()*.25).forEach((p,i)=>p.e=pl[i]);return L}
+ const pl=[...c.e.flatMap((_,i)=>[i,i]),...plus(c).flatMap((_,i)=>[i,i].map(i=>c.e.length+1+i))];if(eq===c.e.length)pl.splice(-2,2,eq);else pl.splice(pl.indexOf(eq),1);L.slice().sort((a,b)=>b.k+rng(mix(s,b.p.length*7+b.p.charCodeAt(0)))()*.25-a.k-rng(mix(s,a.p.length*7+a.p.charCodeAt(0)))()*.25).forEach((p,i)=>p.e=pl[i]);return L}
 // ----- calendrier : les cartes les moins vues passent d'abord, ainsi toutes tournent -----
 function temps(map,r,nuit){if(NUIT.has(map)&&r()<.6)return r()<.25&&!SEC.has(map)?'nuitp':'nuit';if(map==='neige')return['jour','soir','nuit'][r()*3|0];const L=SEC.has(map)?['jour','soir','jour','nuit']:['jour','jour','soir','soir','pluie','averse','nuit',nuit?'nuitp':'jour'];return L[r()*L.length|0]}
 const INV=[['duel','Face-à-face'],['drift','Concours de drift'],['elim','Course à élimination'],['radar','Nuit des radars'],['survie','Course infinie'],['chasse','Poursuite']],DRF=['s15','rx7','s180','ae86','supra','rwb','mustang'],SHOW=['p1','veyron','svj','centenario','zondar','jesko','m720','chiron','roadster','diablo','xj220','ccx'];
@@ -44,7 +44,8 @@ function agenda(ca,c){const r=rng(mix(ca.sd,ca.s,CH.indexOf(c)+5)),vu=ca.vues,tr
 const SPO=[['Pneus Tarmac','propre','Finir une course sans aucun choc',1],['Café Virage','top6','Finir dans les six premiers',.7],['Banque Altitude','podium','Monter sur le podium',1.3],['Montres Kairos','grille','Partir d’une des trois premières places',1.1],['Huiles Volcan','places','Gagner trois places en course',1],['Radio Circuit','devant','Finir devant ton coéquipier',.8],['Lunettes Apex','top3','Finir deux fois de suite dans les six premiers',1.2],['Casques Aéro','victoire','Gagner la course',2.2]];
 export const spo=i=>({n:SPO[i][0],k:SPO[i][1],d:SPO[i][2],m:SPO[i][3]});const BASE=[0,4000,7000,12000,20000,32000];
 // ----- état -----
-export const actif=S=>{const ca=S.ca;if(!ca?.ch)return false;if(!ca.off&&!ca.bil&&!ca.et&&ca.P?.length<np(chOf(ca.ch))-1&&!Object.keys(ca.we||{}).length)complete(ca);return true};
+export const actif=S=>{const ca=S.ca;if(!ca?.ch)return false;if(!ca.off&&!ca.bil&&!ca.et&&ca.P?.length&&!Object.keys(ca.we||{}).length){if(ca.P.length<np(chOf(ca.ch))-1)complete(ca);/* ton écurie aussi a deux places : un pilote invité te rejoint */if(solo(ca)&&!ca.P.some(p=>p.e===ca.eq)){const L=ca.P.filter((p,i)=>i!==ca.riv).sort((a,b)=>b.e-a.e),p=L[0];if(p){p.e=ca.eq;act(ca,`${p.n} ${p.p} rejoint ton écurie`,'Vous êtes deux pour marquer des points.')}}}return true};
+export const equipier=ca=>ca.P.findIndex(p=>p.e===ca.eq);
 // saison commencée avec une petite grille : les écuries invitées arrivent entre deux week-ends, à zéro point
 function complete(ca){const c=chOf(ca.ch),r=rng(mix(ca.sd,ca.s,616)),n=np(c)-1,vu=new Set(ca.P.map(p=>p.p)),pl=plus(c).flatMap((_,i)=>[i,i].map(i=>c.e.length+1+i));while(ca.P.length<n&&pl.length){const y=PAYS[r()*PAYS.length|0],g=GENS[y],q=g[1][r()*g[1].length|0];if(vu.has(q))continue;vu.add(q);ca.P.push({n:g[0][r()*g[0].length|0],p:q,y,k:+(.15+r()*.6).toFixed(3),e:pl.shift()});ca.pts.splice(ca.pts.length-1,0,0);ca.vict.splice(ca.vict.length-1,0,0)}ca.rp=null}
 // ----- argent, garage, concession -----
@@ -56,27 +57,33 @@ export const admis=(c,id)=>{const p=piv(id);return c.cat.includes(car(id).cat)&&
 export const licV=id=>{const L=CH.filter(c=>admis(c,id)).map(c=>c.niv);return L.length?Math.min(...L):piv(id)>900?5:piv(id)>740?4:3};
 export const ecu=(ca,id=ca.ch,v=ca.v)=>[...chOf(id).e,{n:ca.eqn,c:ca.col,v,b:'Sam'},...plus(chOf(id))],solo=ca=>!!ca.ch&&ca.eq===chOf(ca.ch).e.length;
 export const mesV=(ca,c)=>Object.keys(ca.gar).filter(id=>admis(c,id)).sort((a,b)=>spec(car(b),ca.gar[b]).pi-spec(car(a),ca.gar[a]).pi);
+// prix d'une pièce, niveau par niveau
+export const coutP=(id,l)=>Math.max(50,Math.round(prix(id)*[.0045,.01,.018,.03][l]/50)*50);
 export const cout=(id,l)=>Math.max(500,arr(prix(id)*[.08,.15,.25][l]));
-export const valeur=(ca,id)=>arr(prix(id)*.6+UPS.reduce((a,u)=>{for(let l=0;l<(ca.gar[id][u.k]||0);l++)a+=cout(id,l)*.5;return a},0));
+export const valeur=(ca,id)=>arr(prix(id)*.6+PIECES.reduce((a,[k])=>{for(let l=0;l<(ca.gar[id][k]||0);l++)a+=coutP(id,l)*.5;return a},0));
 export const droit=c=>c.niv>1?BASE[c.niv]:0;
 export function acheter(S,id){const ca=S.ca,p=prix(id);if(ca.gar[id]||ca.niv<licV(id)||ca.eur<p)return false;ca.eur-=p;ca.gar[id]={};if(ca.off||!solo(ca))ca.v=id;return true}
 export const vendable=(ca,id)=>Object.keys(ca.gar).length>1&&!(solo(ca)&&!ca.off&&ca.v===id);
 export function vendre(S,id){const ca=S.ca;if(!ca.gar[id]||!vendable(ca,id))return 0;const v=valeur(ca,id);ca.eur+=v;delete ca.gar[id];if(ca.v===id)ca.v=Object.keys(ca.gar)[0];return v}
 export function prendre(S,id){const ca=S.ca;if(!ca.gar[id])return false;if(solo(ca)&&!ca.off&&(!admis(chOf(ca.ch),id)||ca.et))return false;ca.v=id;return true}
-export function develop(S,k,id=S.ca.v){const ca=S.ca,u=ca.gar[id],l=u?.[k]||0;if(!u||l>2||ca.eur<cout(id,l))return false;ca.eur-=cout(id,l);u[k]=l+1;return true}
+export function develop(S,k,id=S.ca.v){const ca=S.ca,u=ca.gar[id];if(!u)return false;const L=aMonter(k,u),p=L.reduce((a,q)=>a+coutP(id,u[q]||0),0);if(!L.length||ca.eur<p)return false;ca.eur-=p;for(const q of L)u[q]=(u[q]||0)+1;return true}
+// « *mot » : le kit complet d'une famille, sinon une seule pièce
+export const aMonter=(k,u)=>{if(k[0]!=='*')return PIECES.some(q=>q[0]===k)&&(u[k]||0)<4?[k]:[];const P=GRP.find(g=>g[0]===k.slice(1))?.[2].map(q=>q[0])||[],m=Math.min(...P.map(q=>u[q]||0));return m>3?[]:P.filter(q=>(u[q]||0)===m)};
 // volants d'usine : une écurie te prête sa voiture et te paie. Ils viennent avec les résultats, à partir du niveau professionnel
-export function volants(ca,rang){const r=rng(mix(ca.sd,ca.s,77)),L=[],add=(c,e)=>L.push({ch:c.id,eq:cl(e,0,c.e.length-1)});const b=ca.bil&&chOf(ca.bil.ch);
- if(b&&b.niv>1&&rang<=np(b)/2)for(const c of shuf(CH.filter(c=>c.niv>2&&c.niv<=ca.niv&&c.niv>=b.niv-1),r).sort((x,y)=>y.niv-x.niv).slice(0,3))add(c,rang===1?r()*2|0:rang<=3?1+(r()*3|0):c.e.length-1-(r()*2|0));
+export function volants(ca,rang=99){const r=rng(mix(ca.sd,ca.s,77)),L=[],add=(c,e)=>L.push({ch:c.id,eq:cl(e,0,c.e.length-1)});const b=ca.bil&&chOf(ca.bil.ch);
+ if(b&&rang<=np(b)/2)for(const c of shuf(CH.filter(c=>c.niv<=ca.niv&&c.niv>=b.niv-1),r).sort((x,y)=>y.niv-x.niv).slice(0,3))add(c,rang===1?r()*2|0:rang<=3?1+(r()*3|0):c.e.length-1-(r()*2|0));
  // jamais bloqué : sans voiture admise ni argent, un petit club prête la sienne
- if(!CH.some(c=>c.niv<=ca.niv&&droit(c)<=ca.eur&&mesV(ca,c).length)&&ca.eur<prix('fiat500')&&Object.keys(ca.gar).length)add(CH[0],5);return L}
-export function creer(S,nom,num,col=0){S.ca={v:null,ver:2,nom:nom||'Toi',eqn:'Écurie '+(nom||'Perso'),col:COUL[col]||COUL[0],num:cl(num|0||7,1,99),sd:mix(Date.now()&0xfffffff,num|0),s:1,niv:1,prog:0,eur:DEBUT,gar:{},ch:null,off:[],vues:{},his:[],st:{dep:0,vic:0,pod:0,pole:0,tit:0,pts:0,inv:0,eur:0},news:[],rep:0};return S.ca}
+ if(!CH.some(c=>c.niv<=ca.niv&&droit(c)<=ca.eur&&mesV(ca,c).length)&&ca.eur<prix('fiat500')&&Object.keys(ca.gar).length)add(CH[0],5);
+ // toujours au moins trois places à prendre, à ton niveau
+ const N=shuf(CH.filter(c=>c.niv<=ca.niv&&c.niv>=ca.niv-1),r).sort((x,y)=>y.niv-x.niv);for(let i=0;i<20&&L.length<3;i++){const c=N[i%N.length],e=c.e.length-1-(r()*Math.min(4,c.e.length-1)|0);if(!L.some(o=>o.ch===c.id&&o.eq===e))add(c,e)}return L}
+export function creer(S,nom,num,col=0){S.ca={v:null,ver:2,nom:nom||'Toi',eqn:'Écurie '+(nom||'Perso'),col:COUL[col]||COUL[0],num:cl(num|0||7,1,99),sd:mix(Date.now()&0xfffffff,num|0),s:1,niv:1,prog:0,eur:DEBUT,gar:{},ch:null,off:[],vues:{},his:[],st:{dep:0,vic:0,pod:0,pole:0,tit:0,pts:0,inv:0,eur:0},news:[],rep:0};S.ca.off=volants(S.ca);return S.ca}
 export function inscrire(S,id){const ca=S.ca,c=chOf(id);if(c.niv>ca.niv||ca.eur<droit(c))return false;if(!ca.v||!admis(c,ca.v)){const m=mesV(ca,c)[0];if(!m)return false;ca.v=m}ca.eur-=droit(c);debut(ca,c,c.e.length);return true}
 export function signer(S,i){const ca=S.ca,o=ca.off[i];debut(ca,chOf(o.ch),o.eq)}
 function debut(ca,c,eq){const av=ca.P||[],rv=ca.riv!==undefined?av[ca.riv]:null,nb=ca.his.filter(h=>h.ch===c.id).length;
  // les rivaux qui te ressemblent te suivent dans le nouveau championnat
  const garde=ca.ch&&ca.ch!==c.id?av.filter(p=>p.p!==chOf(ca.ch).star[1]).sort((a,b)=>(b===rv)-(a===rv)||b.k-a.k).slice(0,3).map(p=>({...p,k:p.k*.85})):ca.ch===c.id?av.filter(p=>p.p!==c.star[1]).slice(0,np(c)-5):[];
  ca.ch=c.id;ca.eq=eq;ca.off=null;ca.bil=null;ca.P=plateau(c,ca.s,eq,garde);ca.cal=agenda(ca,c);ca.m=0;ca.et=0;ca.we={};ca.pts=Array(ca.P.length+1).fill(0);ca.vict=Array(ca.P.length+1).fill(0);ca.av=nb;ca.sp=null;ca.rp=null;ca.ser=0;ca.gs=0;ca.obj=solo(ca)?[8,5,3][Math.min(2,nb)]:cl(Math.round((eq+.8)*np(c)/c.e.length),1,np(c)-2);
- const r=rng(mix(ca.sd,ca.s,99)),e=ecu(ca)[eq];ca.spo=shuf(SPO.map((_,i)=>i).filter(i=>!solo(ca)||SPO[i][1]!=='devant'),r).slice(0,3);ca.riv=rivalOf(ca);act(ca,solo(ca)?`${ca.eqn} s’inscrit : ${c.n}`:`${e.n} engage ${ca.nom}`,solo(ca)?`${ca.nom} court avec sa propre voiture.`:`${e.b} vise la ${ordp(ca.obj)} place du ${c.n}.`)}
+ const r=rng(mix(ca.sd,ca.s,99)),e=ecu(ca)[eq];ca.spo=shuf(SPO.map((_,i)=>i).filter(()=>true),r).slice(0,3);ca.riv=rivalOf(ca);act(ca,solo(ca)?`${ca.eqn} s’inscrit : ${c.n}`:`${e.n} engage ${ca.nom}`,solo(ca)?`${ca.nom} court avec sa propre voiture.`:`${e.b} vise la ${ordp(ca.obj)} place du ${c.n}.`)}
 export const ord=n=>n===1?'1er':n+'e',ordp=n=>n===1?'1re':n+'e',moi=ca=>ca.P.length,nomP=(ca,i)=>i===ca.P.length?ca.nom:`${ca.P[i].n} ${ca.P[i].p}`,eqP=(ca,i)=>i===ca.P.length?ca.eq:ca.P[i].e;
 const act=(ca,t,x)=>{ca.news.unshift({t,x,s:ca.s});ca.news.length=Math.min(ca.news.length,14)};
 // ----- classements -----
@@ -124,7 +131,7 @@ export function epreuve(S){actif(S);const ca=S.ca,c=chOf(ca.ch),a=ca.cal[ca.m],e
   const r=rng(mix(ca.sd,ca.s,ca.m)),v=(t==='drift'?DRF:SHOW)[r()*(t==='drift'?DRF:SHOW).length|0],l={...o,cars:[v],up:{},mod:null,col:null,eq:null,full:1,opp:null};
   if(t==='drift')return{...l,lim:100,pts:3500,p2:8000,p3:14000};if(t==='radar')return{...l};return{...l,type:'survie',vol:1,laps:99,g1:8,g2:16,g3:26}}
  const ty=et.k==='q'||et.k==='e'?'chrono':'course',tours=Math.max(1,Math.round(c.km*1.5/len)),laps=ty==='chrono'?1:et.k==='s'||et.k==='x'?Math.max(1,Math.round(tours/2)):c.f==='end'?Math.max(3,tours):tours;
- const gr=grille(ca),n=Math.min(gr.length,MAPS[a.m].W>=7?16:12),pos=gr.indexOf(me);let L=gr.slice(0,n);if(pos>=n)L=[...gr.slice(0,n-1),me];
+ const L=grille(ca);
  // le deuxième jour, le ciel peut changer
  const tm=et.k==='q'||et.k==='s'?(/^pluie|averse|nuitp/.test(a.t)&&a.t!=='averse'?'pluie':NUIT.has(a.m)&&/nuit/.test(a.t)?'nuit':'jour'):et.k==='e'?['jour','soir',HT[a.t]][ca.et]:HT[a.t];
  const g=rang(ca),av=clas(ca)[g-2];if(et.k==='c'||et.k==='x')say.push(ca.pts.some(p=>p)?[car.b,g===1?'Tu es en tête du championnat. On ne prend pas de risques inutiles, on marque des points.':`Tu es ${ord(g)} du championnat, à ${av.p-ca.pts[me]} point${av.p-ca.pts[me]>1?'s':''} de ${nomP(ca,av.i)}.`]:[car.b,solo(ca)?'La voiture est prête. C’est la nôtre, alors ramène-la entière.':`Bienvenue chez ${car.n}. La voiture est prête, à toi de jouer.`]);
