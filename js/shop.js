@@ -44,7 +44,13 @@ export const MIS={race:['Terminer {n} courses',2,4000],win:['Gagner {n} course',
 const SANS=new Set(['clean','radar','drift']);
 export function day(S){/* la glisse se compte en points et plus en crédits */if(!S.gpt){S.gpt=1;if(S.st?.drift)S.st.drift*=8;const m=S.day?.m?.find(q=>q.k==='drift');if(m)m.n*=8}const d=today();if(S.day?.d!==d){const L=Object.keys(MIS).filter(k=>!SANS.has(k));let s=d%2147483647;const m=[];while(m.length<3){s=s*48271%2147483647;m.push(L.splice(s%L.length,1)[0])}S.day={d,spun:0,m:m.map(k=>({k,n:0})),all:0}}for(const q of S.day.m)if(!q.got&&SANS.has(q.k)){q.k=Object.keys(MIS).find(k=>!SANS.has(k)&&!S.day.m.some(o=>o.k===k));q.n=0}return S.day}
 // voitures de puissance voisine
-export const near=id=>CARS.filter(c=>c.id!==id&&!c.open===!CARS.find(q=>q.id===id).open).sort((a,b)=>Math.abs(PI[a.id]-PI[id])-Math.abs(PI[b.id]-PI[id])).slice(0,4).map(c=>c.id);
+/* adversaires : tirés au hasard, chacun avec sa vraie puissance, mais dans une fourchette autour de la voiture du joueur (améliorations comprises). La fourchette s'élargit seulement s'il n'y a pas assez de modèles */
+const genre=c=>c.cat==='Formule 1'?'f1':/NASCAR/.test(c.name)?'nas':'';
+export const ecart=(id,m)=>{const s=spec(CARS.find(q=>q.id===id));return Math.max(Math.abs(Math.log(s.ch/m.ch))/.36,Math.abs(Math.log(s.pb/m.pb))/.24)};
+export function rivaux(id,o={}){const c0=CARS.find(c=>c.id===id),m=spec(c0,o.up),r=o.r||Math.random,g=genre(c0),min=g?4:o.min||5,L=CARS.filter(c=>c.id!==id&&genre(c)===g).map(c=>c.id);
+ const E=L.map(q=>[q,ecart(q,m)]).sort((a,b)=>a[1]-b[1]);let A=E.filter(q=>q[1]<=1);if(A.length<min)A=E.slice(0,min);if(o.fort){const F=A.filter(q=>spec(CARS.find(c=>c.id===q[0])).pb>m.pb);if(F.length>2)A=F}
+ A=A.map(q=>q[0]);for(let i=A.length;i-->1;){const j=r()*(i+1)|0;[A[i],A[j]]=[A[j],A[i]]}return A}
+export const near=(id,up)=>rivaux(id,{up}).slice(0,6);
 export function mission(S,k,n=1){(S.st??={})[k]=(S.st[k]||0)+n;const q=day(S).m.find(m=>m.k===k);if(q&&!q.got)q.n=Math.min(MIS[k][1],q.n+n)}
 export const ready=S=>day(S).m.filter(m=>!m.got&&m.n>=MIS[m.k][1]).length;
 export function claim(S,i){const q=day(S).m[i];if(!q||q.got||q.n<MIS[q.k][1])return null;q.got=1;S.cr+=MIS[q.k][2];const all=S.day.m.every(m=>m.got)&&!S.day.all;if(all){S.day.all=1;give(S,{box:'atelier'})}return{cr:MIS[q.k][2],all}}

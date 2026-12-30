@@ -17,6 +17,11 @@ for d in('cars','img'):
     for p,_,fs in os.walk(os.path.join(R3,d)):
         for f in sorted(fs):
             q=os.path.join(p,f);b=open(q,'rb').read();L.append(['../horizon-libre-3/'+os.path.relpath(q,R3).replace(os.sep,'/'),len(b),hashlib.sha1(b).hexdigest()[:10]])
+# quatrième dépôt, seulement une fois envoyé
+R4=os.path.join(r,'..','horizon-libre-4')
+if os.path.exists(os.path.join(R4,'.git','refs','remotes','origin','main')):
+    for f in sorted(os.listdir(os.path.join(R4,'cars'))):
+        b=open(os.path.join(R4,'cars',f),'rb').read();L.append(['../horizon-libre-4/cars/'+f,len(b),hashlib.sha1(b).hexdigest()[:10]])
 json.dump(sorted(L),open(os.path.join(r,'fichiers.json'),'w'),separators=(',',':'));print(len(L),sum(x[1]for x in L)/1e6)
 import re
 I=os.path.join(r,'index.html');h=re.sub(r'(<meta name="version" content=")[^"]*','\\1',open(I).read());open(I,'w').write(h)

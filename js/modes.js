@@ -1,6 +1,6 @@
 // Modes de jeu hors histoire : championnats, duels pour la voiture, défis à étoiles, course infinie, défi du jour, panneaux, trophées.
 // Une épreuve a la même forme que dans l'histoire (story.js) ; « mode » dit d'où elle vient.
-import {CARS} from './cars.js';import {MAPS} from './maps.js';import {ALL,STORY,stars} from './story.js';import * as Q from './shop.js';import {MOM} from './scenes.js';
+import {CARS,spec} from './cars.js';import {MAPS} from './maps.js';import {ALL,STORY,stars} from './story.js';import * as Q from './shop.js';import {MOM} from './scenes.js';
 const N='Nora',cat=(...c)=>CARS.filter(q=>c.includes(q.cat)).map(q=>q.id),bank=id=>MAPS[id].bank,small=id=>id==='arene';
 const lapOf=id=>MAPS[id].laps||(small(id)?2:1);
 // ----- championnats : points 25-18-15-12-10-8-6-4-2-1, gains à la fin -----
@@ -123,8 +123,20 @@ const RV=[
  R('diablo','Romeo','#f0b400','riviera','soir','Elle porte bien son nom. Demande à mon mécanicien.','Je te donne son numéro. Tu en auras besoin.'),
  R('huracan','Bianca','#2fce5a','paris','nuit','Dix cylindres sur les quais, à deux heures du matin. On va être populaires.','Ils ont ouvert leurs fenêtres pour toi, pas pour moi.'),
  R('valkyrie','James','#0f5e4a','heures','soir','Mille kilos, mille chevaux, onze mille tours. Et pas de porte-gobelet.','J’ai cherché une raison de t’en vouloir. Je n’en ai pas trouvé.'),
- R('jesko','Sven','#e8e8e4','sel','jour','Personne ne sait vraiment où elle s’arrête. Il n’y a pas de route assez longue.','Tu as trouvé où elle s’arrête : juste derrière toi.')];
-export const DUELS=RV.map((r,i)=>({id:'du_'+r.car,mode:'duel',i,n:r.riv,type:'duel',map:r.map,time:r.time,laps:lapOf(r.map),goal:1,sk:Math.min(.945,.865+i*.0032),riv:r.riv,rc:r.rc,opp:[r.car],prize:r.car,cars:null,cr:5000+i*1500,say:[[r.riv,r.a]],win:[[r.riv,r.b]],lose:[[r.riv,i%2?'Reviens quand tu veux, les clés restent sur la table.':'Presque. On remet ça ?']]}));
+ R('jesko','Sven','#e8e8e4','sel','jour','Personne ne sait vraiment où elle s’arrête. Il n’y a pas de route assez longue.','Tu as trouvé où elle s’arrête : juste derrière toi.'),
+ R('db5','Margaret','#7a868f','highlands','jour','Pas de siège éjectable. J’ai vérifié, plusieurs fois.','Secouée, mais pas battue. Enfin si, battue. Prends les clés.'),
+ R('cobra','Dale','#1b4fb0','canyon','soir','Quatre cent vingt-cinq chevaux et rien pour s’accrocher. Mets ton casque.','Je vais enfin pouvoir me recoiffer. Elle est à toi.'),
+ R('r35','Kenta','#c21f1f','tokyo','nuitp','Elle calcule tout avant toi. Il te reste à être d’accord.','Pour une fois, elle s’est trompée de gagnant.'),
+ R('slr300','Arthur','#7a868f','toscane','soir','Mille miles en dix heures, sans carte. Aujourd’hui, un seul tour suffira.','Un tour, et tu m’as rattrapé soixante-dix ans. Garde-la.'),
+ R('agera','Freja','#c21f1f','sel','soir','Quatre cent quarante-sept kilomètres-heure sur une route fermée. Ferme la tienne.','La route était à toi. La voiture aussi, maintenant.'),
+ R('combi','Marius','#2b8fa8','riviera','jour','Cinquante chevaux, huit places, un barbecue. On n’est pas pressés, mais on arrive premiers.','Tu m’as doublé en montée. C’était la seule façon.'),
+ R('eldorado','Gloria','#c21f1f','sel','soir','Presque six mètres de Cadillac. Trouve un endroit pour me dépasser.','Tu l’as trouvé. Les ailerons sont à toi.'),
+ R('r34','Ryo','#1b4fb0','touge','nuit','Six cylindres en ligne et quatre roues motrices. La montagne la connaît par cœur.','Elle connaît la route. Maintenant, elle connaît aussi ton nom.'),
+ R('lp700','Enzo','#e8751a','riviera','soir','Douze cylindres derrière la tête. Pas besoin de radio.','Écoute-la bien en partant. Moi, elle va me manquer.'),
+ R('demon','Earl','#6b1fa8','triovale','soir','Huit cent quarante chevaux et deux roues pour les passer au sol. Bonne chance pour me suivre.','Tu as freiné plus tard que moi. Je n’aurais pas cru ça possible.'),
+ R('lykan','Nadim','#3a3d42','riviera','nuit','Elle est rare, elle est discrète, et tu ne la verras que de dos.','Je l’ai vue de face dans ton rétro. Ça fait bizarre.'),
+ R('bolide','Hugo','#1b6fd0','gp','jour','Mille six cents chevaux. Sur circuit seulement, et pour cause.','Seize cylindres battus. Il va falloir que je m’en remette.')];
+export const DUELS=RV.filter(r=>CARS.some(c=>c.id===r.car)).map((r,i)=>({id:'du_'+r.car,mode:'duel',i,n:r.riv,type:'duel',map:r.map,time:r.time,laps:lapOf(r.map),goal:1,sk:Math.min(.945,.865+i*.0032),riv:r.riv,rc:r.rc,opp:[r.car],prize:r.car,cars:null,cr:5000+i*1500,say:[[r.riv,r.a]],win:[[r.riv,r.b]],lose:[[r.riv,i%2?'Reviens quand tu veux, les clés restent sur la table.':'Presque. On remet ça ?']]}));
 // trois rivaux proposés à la fois : jamais bloqué sur un seul
 export const duelOpen=(S,e)=>stars(S,e.id)>0||DUELS.filter(d=>d.i<e.i&&!stars(S,d.id)).length<3;
 // ----- défis de piste : chrono, drift, course infinie sur chaque map -----
@@ -197,9 +209,9 @@ const lu=(S,k)=>k==='time'?(S.qr.ty==='champ'&&S.qr.tv!==0?'var':S.time):k==='di
 export function qrVal(S,k){const L=qrOpts(S).find(o=>o[0]===k)?.[1]||[],v=lu(S,k);return!L.length?undefined:L.includes(v)?v:typeof v==='number'?L.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a):L[0]}
 export function qrSet(S,k,d){const L=qrOpts(S).find(o=>o[0]===k)[1],v=L[(L.indexOf(qrVal(S,k))+d+L.length)%L.length];if(k==='time'){if(S.qr.ty==='champ')S.qr.tv=v==='var'?1:0;if(v!=='var')S.time=v}else if(k==='diff'||k==='style')S[k]=v;else{S.qr[k]=v;if(k==='n')S.qr.nk=nCle(S)}}
 // les voitures des rivaux : tirées une fois, elles ne changent que si on le demande
-export function qrOpp(S){const q=qr(S),me=car(q.car),p=Q.PI[me.id],op=qrVal(S,'op')||'cat',nas=NASC.includes(me.id);if(seul(q.ty))return[];let L=CARS.filter(c=>c.id!==me.id),h=(q.s||1)+op.length*77+CARS.indexOf(me)*13;const r=()=>(h=(h*48271+11)%2147483647)/2147483647;const near=(A,j)=>A.map(c=>[c,Math.abs(Q.PI[c.id]-p)+r()*j]).sort((a,b)=>a[1]-b[1]).map(a=>a[0].id);let A;
- if(op==='nascar'||op==='cat'&&nas)A=NASC.slice().sort(()=>r()-.5);else if(op==='cat'){A=near(L.filter(c=>c.cat===me.cat&&!NASC.includes(c.id)),50);const B=near(L.filter(c=>c.cat!==me.cat&&!c.open===!me.open&&!NASC.includes(c.id)),30);A=A.filter(id=>Math.abs(Q.PI[id]-p)<130);while(A.length<4&&B.length)A.push(B.shift())}
- else if(op==='tout')A=near(L.filter(c=>!c.open===!me.open),110);else if(op==='fort'){A=near(L.filter(c=>Q.PI[c.id]>p+15&&!c.open===!me.open),60);if(A.length<3)A=near(L.filter(c=>Q.PI[c.id]>p-30),20)}else A=L.filter(c=>c.cat===op&&!NASC.includes(c.id)).sort(()=>r()-.5).map(c=>c.id);
+export function qrOpp(S){const q=qr(S),me=car(q.car),p=Q.PI[me.id],op=qrVal(S,'op')||'cat',nas=NASC.includes(me.id);if(seul(q.ty))return[];let L=CARS.filter(c=>c.id!==me.id),h=(q.s||1)+op.length*77+CARS.indexOf(me)*13;const r=()=>(h=(h*48271+11)%2147483647)/2147483647;const up=S.cars?.[me.id]?.up||{},m=spec(me,up),ids=A=>A.map(c=>c.id),mel=A=>{for(let i=A.length;i-->1;){const j=r()*(i+1)|0;[A[i],A[j]]=[A[j],A[i]]}return A};L=L.filter(c=>!NASC.includes(c.id));let A;
+ if(op==='nascar'||op==='cat'&&nas)A=mel(NASC.slice());else if(op==='cat'){A=mel(ids(L.filter(c=>c.cat===me.cat&&Q.ecart(c.id,m)<=1)));if(A.length<4)A=[...A,...Q.rivaux(me.id,{up,r}).filter(id=>!A.includes(id)&&!NASC.includes(id))]}
+ else if(op==='tout'||op==='fort')A=Q.rivaux(me.id,{up,r,fort:op==='fort'}).filter(id=>!NASC.includes(id));/* une catégorie choisie exprès : on la respecte, en commençant par les voitures les plus proches */else{const K=ids(L.filter(c=>c.cat===op)).sort((a,b)=>Q.ecart(a,m)-Q.ecart(b,m)),n=K.filter(id=>Q.ecart(id,m)<=1).length;A=mel(K.slice(0,Math.max(6,n)))}
  return A.slice(0,6)}
 // la prime suit le défi : niveau choisi et écart entre ta voiture et celles des rivaux
 export function qrF(S){const q=qr(S),L=qrOpp(S),k={facile:.7,normal:1,difficile:1.3}[S.diff]||1;if(!L.length)return 1;const d=L.reduce((a,id)=>a+Q.PI[id],0)/L.length-Q.PI[q.car];return Math.max(.2,Math.min(1.8,k*(1+Math.max(-.7,Math.min(.4,d/220)))))}

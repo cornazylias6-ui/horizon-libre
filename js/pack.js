@@ -6,3 +6,6 @@ export const TEL=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoint
 // Troisième dépôt : ciels à vrais horizons, carrosseries haute définition et films de chargement
 export const PACK3=b.pathname.endsWith('/horizon-libre/')?new URL('../horizon-libre-3/',b).href:self.PACK_TEST3||'';
 export const P3=new Set(["ae86","aston","c7","c8","c8c","ccx","centenario","challenger","chiron","civic","db11","delorean","escort","fiat500","fw16","g65","gallardo","gemera","ghost","giulia","grantur","gulf22","h2","jeep","kenmeri","l037","m3","m4","m720","mcl35","mini","monte","mp4","mustang","mustcup","nascar","nsx","p1","p205","porsche","r32","r8","roadster","rs5","rwb","rx7","s1","s15","skyline","spider","stratos","supra","urquattro","veyron","w14","xj220","zondar"]);
+// Quatrième dépôt : les 39 voitures de décembre, en haute définition
+export const PACK4=b.pathname.endsWith('/horizon-libre/')?new URL('../horizon-libre-4/',b).href:self.PACK_TEST4||'';
+export const P4=new Set(['r35','nz','z350','eclipse','db5','cobra','slr300','skylark','cutlass','camss','golf5','model3','agera','r34','sc300','is300','mr2','lp700','e63','abarth','x5m','h3','cyber','c1vette','eldorado','cloud','combi','bolide','regera','e30','vulcan','fk8','belair','evo10','rt68','esprit','boomer','demon','lykan']);
