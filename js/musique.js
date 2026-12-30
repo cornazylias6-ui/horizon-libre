@@ -10,8 +10,8 @@ const liste=()=>{const m=lieu==='menu'?0:1,o=T.filter(t=>t[3]===m);if(!PACK||!m|
 export const dispo=/github\.io$|^localhost$/.test(location.hostname);
 // à appeler pendant un appui : le téléphone autorise alors la lecture
 export function unlock(c){if(!dispo)return;if(el){if(el.paused&&cur&&actif())el.play().catch(()=>{});return}C=c;el=new Audio(VIDE);el.play().catch(()=>{});g=C.createGain();g.gain.value=0;try{C.createMediaElementSource(el).connect(g).connect(C.destination)}catch{}el.onended=()=>{if(cur)joue()};setTimeout(()=>maj(),1200)}
-const actif=()=>!mu&&(mode==='oui'||mode==='menu'&&lieu==='menu'),vol=()=>actif()?(lieu==='menu'?.42:.2)*(cur?.[5]||1):0;
-export function regle(m,muet,s){mode=m||'oui';mu=muet;if(s&&ST.some(q=>q[0]===s))st=s;maj()}
+const actif=()=>!mu&&(mode==='oui'||mode==='menu'&&lieu==='menu'),vol=()=>actif()?(lieu==='menu'?.42:.2)*(cur?.[5]||1)*NIV:0;let NIV=1;
+export function regle(m,muet,s,n=1){NIV=n;mode=m||'oui';mu=muet;if(s&&ST.some(q=>q[0]===s))st=s;maj()}
 export function ou(l){if(l===lieu)return;lieu=l;maj()}
 export const titre=()=>cur?`${cur[1]}, ${cur[2]}`:'';
 function maj(){if(!el)return;g.gain.setTargetAtTime(vol(),C.currentTime,actif()?.5:.12);if(!actif()){const j=++job;setTimeout(()=>{if(j===job)el.pause()},500);return}if(!cur||cur[3]!==(lieu==='menu'?0:1))joue();else if(el.paused){job++;el.play().catch(()=>{})}}
