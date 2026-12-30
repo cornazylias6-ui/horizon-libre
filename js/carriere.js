@@ -171,7 +171,7 @@ export function sauter(S){const ca=S.ca,et=etapes(ca)[ca.et];if(et.k==='i'){avan
 function avance(ca,fini){if(fini||ca.et+1>=etapes(ca).length){ca.vues[ca.cal[ca.m].m]=(ca.vues[ca.cal[ca.m].m]||0)+1;ca.m++;ca.et=0;ca.we={};if(ca.m>=ca.cal.length)return true}else ca.et++;return false}
 // ----- arrivée : race donne l'ordre, les chocs, le temps ; retourne tout ce que l'écran de résultat affiche -----
 // les pilotes s'ajustent un peu à tes résultats : plus durs après une victoire, plus calmes après une déroute
-const ajuste=(ca,p,obj)=>{ca.adj=Math.round(cl((ca.adj||0)+(p===1?.016:p<=3?.005:p>obj+3?-.016:p>obj?-.007:0),-.06,.09)*1e3)/1e3};
+const ajuste=(ca,p,obj)=>{ca.adj=Math.round(cl((ca.adj||0)+(p===1?.016:p<=3?.005:p>=np(chOf(ca.ch))-1?-.024:p>obj+3?-.016:p>obj?-.007:0),-.06,.09)*1e3)/1e3};
 export function fin(S,ev,race,ref){const o=fin0(S,ev,race,ref);if(ev.k!=='i'&&o.p)ajuste(S.ca,o.p,S.ca.obj||6);return o}
 function fin0(S,ev,race,ref){const dif=S.diff;if(ev.k==='c'||ev.k==='s'||ev.k==='x'||S.ca.et===2)S.ca.rp=clas(S.ca).map(q=>q.i);const ca=S.ca,c=chOf(ca.ch),me=ca.P.length,B=BASE[c.niv],o={k:ev.k,bill:[],rows:[],mot:[],ok:true,p:race.pos,avant:rang(ca),m:noManche(ca),l0:plafond(ca)},boss=ecu(ca)[ca.eq].b,so=solo(ca),PK=so?1:.4;let w=0;const add=(t,v)=>{if(v){o.bill.push([t,Math.round(v/100)*100]);w+=Math.round(v/100)*100}};
  if(ev.k==='i'){const st=race.stars,ok=race.ok;o.ok=ok;add(ok?'Invitation réussie':'Cachet de présence',ok?ev.cr*(.7+.15*st):B*.3);if(ok)ca.st.inv++;ca.rep+=ok?2:0;o.st=st;o.fini=avance(ca,1)}
