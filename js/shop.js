@@ -22,7 +22,7 @@ export const BOX={
  atelier:{n:'Caisse Atelier',cost:4000,col:'#8d949c',d:'Surtout de la personnalisation',t:[{p:40,cr:[1500,6000]},{p:35,it:0},{p:19,it:1},{p:5,it:2},{p:1,car:[0,560]}]},
  import:{n:'Conteneur Import',cost:15000,col:'#c8391f',d:'Une voiture sur cinq',pity:10,t:[{p:34,cr:[6000,20000]},{p:30,it:1},{p:16,it:2},{p:14,car:[0,700]},{p:5.5,car:[700,800]},{p:.5,car:[800,1100]}]},
  prestige:{n:'Conteneur Prestige',cost:45000,col:'#23262b',d:'Une voiture sur trois',pity:5,t:[{p:25,cr:[20000,60000]},{p:30,it:2},{p:10,it:3},{p:22,car:[700,800]},{p:13,car:[800,1100]}]}};
-export const label=e=>e.cr?`${e.cr[0].toLocaleString('fr-FR')} à ${e.cr[1].toLocaleString('fr-FR')} CR`:e.it!==undefined?`Objet ${RAR[e.it][0].toLowerCase()}`:e.car[1]<600?'Voiture classe C ou B':e.car[1]<=700?'Voiture classe C, B ou A':e.car[0]<800?'Voiture classe S1':'Voiture classe S2 ou X';
+export const label=e=>e.cr?`${e.cr[0].toLocaleString('fr-FR')} à ${e.cr[1].toLocaleString('fr-FR')} pistons`:e.it!==undefined?`Objet ${RAR[e.it][0].toLowerCase()}`:e.car[1]<600?'Voiture classe C ou B':e.car[1]<=700?'Voiture classe C, B ou A':e.car[0]<800?'Voiture classe S1':'Voiture classe S2 ou X';
 const pick=(t,r)=>{let x=r()*t.reduce((a,e)=>a+e.p,0);for(const e of t)if((x-=e.p)<0)return e;return t[t.length-1]};
 const one=(a,r)=>a[Math.min(a.length-1,Math.floor(r()*a.length))];
 // tirage d'une ligne : {cr} | {it} | {car}
@@ -35,7 +35,7 @@ export function give(S,g){const o={...g};if(g.cr)S.cr+=g.cr;else if(g.box)S.boxe
 export function openBox(S,b,r=Math.random){const B=BOX[b];if(S.boxes[b]>0)S.boxes[b]--;else if(S.cr>=B.cost)S.cr-=B.cost;else return null;(S.st??={}).box=(S.st.box||0)+1;let t=B.t;const n=(S.pity[b]||0)+1;if(B.pity&&n>=B.pity)t=t.filter(e=>e.car);const g=draw(pick(t,r),r);if(B.pity)S.pity[b]=g.car?0:n;return give(S,g)}
 // roue du jour
 export const WHEEL=[{p:28,cr:2000},{p:18,box:'atelier'},{p:22,cr:5000},{p:7,rit:1},{p:12,cr:10000},{p:8,box:'import'},{p:3,cr:25000},{p:2,box:'prestige'}];
-export const wlabel=e=>e.cr?`${e.cr.toLocaleString('fr-FR')} CR`:e.rit!==undefined?'Objet rare':BOX[e.box].n;
+export const wlabel=e=>e.cr?`${e.cr.toLocaleString('fr-FR')} pistons`:e.rit!==undefined?'Objet rare':BOX[e.box].n;
 export const today=(d=new Date())=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
 export function spin(S,r=Math.random){day(S);if(S.day.spun)return null;const e=pick(WHEEL,r),i=WHEEL.indexOf(e);S.day.spun=1;return{i,g:give(S,e.cr?{cr:e.cr}:e.box?{box:e.box}:{it:one(ITEMS.filter(x=>x.r===e.rit),r).id})}}
 // missions : trois par jour, les mêmes pour toute la journée
