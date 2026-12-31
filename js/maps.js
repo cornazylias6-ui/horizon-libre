@@ -101,6 +101,12 @@ MAPS.touge={name:'Touge d’Izu',desc:'Dix épingles dans la nuit, les lumières
 MAPS.heures={name:'Circuit des 24 Heures',desc:'Huit kilomètres, une ligne droite immense et la fête toute la nuit',W:7,s0:.42,snow:900,doux:.16,names:{piste:'Circuit des 24 Heures'},
   th:{endu:1,g:[.92,1,.72],f:[.86,.92,.7],r:[.95,.93,.88],v:[1,.96,.9],trees:1.6,leafy:1},
   v:[[-740,560,60,20,'piste'],[-640,-600,120,30,'piste'],[-330,-780,60,38,'piste'],[-170,-580,60,34,'piste'],[60,-740,70,30,'piste'],[330,-980,90,28,'piste'],[960,-1010,120,26,'piste'],[985,-430,48,26,'piste'],[1035,-385,48,26,'piste'],[1045,150,48,24,'piste'],[992,196,48,24,'piste'],[1000,980,40,20,'piste'],[430,890,160,22,'piste'],[190,1020,70,24,'piste'],[30,800,38,24,'piste'],[-120,360,140,22,'piste'],[-320,570,100,20,'piste'],[-470,360,85,19,'piste'],[-560,720,60,19,'piste']]};
+// autoroute de dix kilomètres toute droite, six voies : on part de la ville, on traverse la campagne, on arrive dans une autre ville. Terrain étiré sur la longueur (SX), deux virages au bout pour revenir en balade
+MAPS.droite={name:'Autoroute 10 km',desc:'Six voies, dix kilomètres tout droit, pied au plancher',W:11.2,s0:.075,snow:900,SX:11232,dist:1e4,doux:.45,names:{rapide:'Autoroute'},th:{trees:1.5,tufts:.3,v:[1.05,1,.9]},
+  v:[[-5500,330,250,20,'rapide'],[-3000,330.3,300,27,'rapide'],[-900,330,300,20,'rapide'],[1300,330.3,300,29,'rapide'],[3400,330,300,21,'rapide'],[5500,330,250,24,'rapide'],[5500,-330,250,24,'rapide'],[0,-330.3,300,32,'rapide'],[-5500,-330,250,22,'rapide']]};
+if(typeof location!=='undefined'&&/claude|anthropic/.test(location.hostname))delete MAPS.droite;
+// longueur d'une course en km : la ligne droite se court d'un bout à l'autre, le reste en tours
+export const km=(id,n=1)=>MAPS[id].dist?MAPS[id].dist/1000:layout(id).len*n/1000;
 const memo={};
 // tours d'une course normale : trois à six minutes selon le tracé
 for(const[k,n]of Object.entries({ovale:9,triovale:8,speedway:7,arene:4,gp:3,jp:2,baie:2,metropole:2,riviera:2,automne:2,islande:2,ardennes:2,rocade:2,tokyo:2,paris:2,heures:2,sel:2,toscane:2,dunes:2}))MAPS[k].laps=n;

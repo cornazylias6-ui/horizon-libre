@@ -142,7 +142,7 @@ export const duelOpen=(S,e)=>stars(S,e.id)>0||DUELS.filter(d=>d.i<e.i&&!stars(S,
 // ----- défis de piste : chrono, drift, course infinie sur chaque map -----
 const mk=(id,type,o)=>({id:`de_${type}_${id}`,mode:'defi',map:id,type,cars:null,goal:1,laps:1,cr:4000,time:'jour',win:[[N,'Joli. Tu peux encore viser l’étoile d’après.']],lose:[[N,'Encore une fois ? Tu connais la route, maintenant.']],...o});
 const DT={jp:'soir',paris:'nuit',touge:'nuit',heures:'soir',rocade:'nuit',baie:'soir',metropole:'nuit',tokyo:'nuit',dunes:'nuit',arene:'soir',canyon:'soir',riviera:'soir'};
-export const DEFIS=Object.keys(MAPS).map(id=>{const m=MAPS[id],t=DT[id]||'jour';return{map:id,ev:[
+export const DEFIS=Object.keys(MAPS).filter(id=>!MAPS[id].dist).map(id=>{const m=MAPS[id],t=DT[id]||'jour';return{map:id,ev:[
  mk(id,'chrono',{n:`Chrono · ${m.name}`,k:1.24,time:t,say:[[N,'Un tour, trois fantômes sur la piste : bronze, argent, or. Chaque fantôme battu vaut une étoile.']]}),
  ...(bank(id)?[]:[mk(id,'drift',{n:`Drift · ${m.name}`,full:1,lim:100,pts:4000,p2:10000,p3:18000,time:t,cr:4500,say:[[N,'Cent secondes. Passe en glisse sur les bandes corail à la corde, puis sur les bleues en sortie : le multiplicateur grimpe à chaque fois.']]})]),
  mk(id,'elim',{n:`Élimination · ${m.name}`,arc:1,full:1,laps:99,every:20,sk:.9,time:t,cr:5000,near:1,say:[[N,'Dix voitures. Toutes les vingt secondes, les deux dernières sortent. Un triangle rouge les suit. Ne sois pas dessous.']]}),
@@ -150,7 +150,7 @@ export const DEFIS=Object.keys(MAPS).map(id=>{const m=MAPS[id],t=DT[id]||'jour';
  mk(id,'survie',{n:`Course infinie · ${m.name}`,g1:8,g2:18,g3:30,vol:1,time:t,laps:99,cr:4500,say:[[N,'Les portiques ne suffiront pas. Chaque voiture doublée te rend deux secondes, et jusqu’à quatre si tu les enchaînes sans choc.']]})]}});
 export const DEF=Object.fromEntries([...DEFIS.flatMap(d=>d.ev),...DUELS,...MOM].map(e=>[e.id,e]));
 // ----- défi du jour : le même pour toute la journée, voiture prêtée -----
-export function daily(S){const d=Q.day(S).d;let s=d*7919%2147483647;const r=n=>{s=s*48271%2147483647;return s%n},K=Object.keys(MAPS),map=K[r(K.length)],c=CARS[r(CARS.length)],ty=['course','chrono','elim','survie',bank(map)?'course':'drift'][r(5)];
+export function daily(S){const d=Q.day(S).d;let s=d*7919%2147483647;const r=n=>{s=s*48271%2147483647;return s%n},K=Object.keys(MAPS).filter(id=>!MAPS[id].dist),map=K[r(K.length)],c=CARS[r(CARS.length)],ty=['course','chrono','elim','survie',bank(map)?'course':'drift'][r(5)];
  return{id:'jour',mode:'jour',d,n:'Défi du jour',type:ty,map,time:['jour','soir','nuit','pluie'][r(4)],laps:ty==='survie'?99:ty==='elim'?9:lapOf(map),goal:3,sk:.89,every:26,k:1.26,lim:100,pts:3500,p2:8000,p3:14000,full:1,vol:ty==='survie'?1:0,g1:8,g2:16,g3:26,cars:[c.id],only:1,opp:ty==='course'||ty==='elim'?Q.near(c.id):null,cr:12000,
   say:[[N,`Aujourd’hui, on te prête une ${c.brand} ${c.name}. Demain, ce sera autre chose.`]],win:[[N,'Défi du jour réussi. Le suivant arrive demain.']],lose:[[N,'Tu as jusqu’à ce soir pour réessayer autant que tu veux.']]}}
 export const dayDone=S=>Q.day(S).def||0;
@@ -194,7 +194,7 @@ export const QT=[['course','Course','Départ groupé, premier à l’arrivée','
 export const QN=Object.fromEntries(QT.map(q=>[q[0],q[1]])),NASC=['nascar','monte','mustcup'],QCAT=['Compacte','Sportive','Japonaise','Rallye','Tout-terrain','Muscle car','Classique','Supercar','Hypercar','Endurance','Formule 1'];
 export const /* rivaux en piste : 24 pilotes sur les ovales NASCAR, 20 en Formule 1, 16 partout ailleurs */qrMax=(id,f1)=>f1?19:MAPS[id].field>20?23:15,F1=id=>car(id)?.cat==='Formule 1';
 const QL=[1,2,3,4,5,6,8,10,15,20],QNB=[1,2,3,5,7,9,11,13,15,17,19,23],rnd=a=>a[Math.random()*a.length|0],car=id=>CARS.find(c=>c.id===id);
-export const qrMap=(ty,id)=>ty==='drift'?!bank(id):ty==='endur'?MAPS[id].W>=7&&MAPS[id].W<11&&!bank(id):id!=='arene'||!['radar','survie','chasse'].includes(ty);
+export const qrMap=(ty,id)=>MAPS[id].dist?['course','duel','champ','libre'].includes(ty):ty==='drift'?!bank(id):ty==='endur'?MAPS[id].W>=7&&MAPS[id].W<11&&!bank(id):id!=='arene'||!['radar','survie','chasse'].includes(ty);
 export function qr(S){const q=S.qr&&typeof S.qr==='object'?S.qr:S.qr={ty:'course',op:'cat',n:11,laps:2,m:[]};if(!QN[q.ty]||q.ty==='hasard')q.ty='course';if(!car(q.car))q.car=(CARS[S.car]||CARS[0]).id;if(!Array.isArray(q.m))q.m=[];q.m=q.m.filter(id=>MAPS[id]);if(q.ty==='champ'&&!q.m.length)qrTour(S);if(q.ty!=='champ'&&!qrMap(q.ty,S.map))S.map=Object.keys(MAPS).find(id=>qrMap(q.ty,id));return q}
 // tire quatre ou cinq circuits différents
 export function qrTour(S){const q=S.qr,K=Object.keys(MAPS).filter(id=>id!=='arene').sort(()=>Math.random()-.5);q.m=K.slice(0,4+(Math.random()*2|0));S.map=q.m[0];return q}
@@ -203,7 +203,7 @@ export function qrHasard(S){const q=qr(S);q.ty=rnd(['course','course','duel','el
 const nMax=S=>{const q=S.qr,f=F1(q.car);return q.ty==='champ'?Math.max(...q.m.map(m=>qrMax(m,f))):qrMax(S.map,f)},nCle=S=>[S.qr.ty,S.map,F1(S.qr.car)].join();
 const seul=t=>t==='chrono'||t==='drift'||t==='libre';
 // valeurs possibles de chaque réglage, selon l'épreuve
-export function qrOpts(S){const q=qr(S),t=q.ty,ch=t==='champ',mx=nMax(S),o=[['time',ch?['var','jour','soir','nuit','pluie','nuitp','averse']:['jour','soir','nuit','pluie','nuitp','averse']]];if(['course','champ','endur','duel'].includes(t))o.push(['laps',t==='endur'?QL.filter(n=>n>3):QL]);if(!seul(t))o.push(['op',['cat','tout','fort',...QCAT,'nascar']]);if(['course','champ','endur','elim'].includes(t))o.push(['n',(t==='elim'?QNB.filter(n=>n>3&&n<=15):QNB).filter(n=>n<=mx)]);if(!seul(t))o.push(['diff',['facile','normal','difficile']]);o.push(['style',['conduite','simu','drift']]);return o}
+export function qrOpts(S){const q=qr(S),t=q.ty,ch=t==='champ',mx=nMax(S),o=[['time',ch?['var','jour','soir','nuit','pluie','nuitp','averse']:['jour','soir','nuit','pluie','nuitp','averse']]];if(['course','champ','endur','duel'].includes(t)&&(ch||!MAPS[S.map].dist))o.push(['laps',t==='endur'?QL.filter(n=>n>3):QL]);if(!seul(t))o.push(['op',['cat','tout','fort',...QCAT,'nascar']]);if(['course','champ','endur','elim'].includes(t))o.push(['n',(t==='elim'?QNB.filter(n=>n>3&&n<=15):QNB).filter(n=>n<=mx)]);if(!seul(t))o.push(['diff',['facile','normal','difficile']]);o.push(['style',['conduite','simu','drift']]);return o}
 const lu=(S,k)=>k==='time'?(S.qr.ty==='champ'&&S.qr.tv!==0?'var':S.time):k==='diff'||k==='style'?S[k]:k==='n'?S.qr.nk===nCle(S)?S.qr.n:nMax(S):S.qr[k];
 // la valeur affichée : celle choisie, ramenée à ce que l'épreuve permet
 export function qrVal(S,k){const L=qrOpts(S).find(o=>o[0]===k)?.[1]||[],v=lu(S,k);return!L.length?undefined:L.includes(v)?v:typeof v==='number'?L.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a):L[0]}
