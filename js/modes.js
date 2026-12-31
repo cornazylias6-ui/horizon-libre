@@ -1,6 +1,6 @@
 // Modes de jeu hors histoire : championnats, duels pour la voiture, défis à étoiles, course infinie, défi du jour, panneaux, trophées.
 // Une épreuve a la même forme que dans l'histoire (story.js) ; « mode » dit d'où elle vient.
-import {CARS,spec} from './cars.js';import {MAPS} from './maps.js';import {ALL,STORY,stars} from './story.js';import * as Q from './shop.js';import {MOM} from './scenes.js';
+import{FOU,CARS,spec}from './cars.js';import {MAPS} from './maps.js';import {ALL,STORY,stars} from './story.js';import * as Q from './shop.js';import {MOM} from './scenes.js';
 const N='Nora',cat=(...c)=>CARS.filter(q=>c.includes(q.cat)).map(q=>q.id),bank=id=>MAPS[id].bank,small=id=>id==='arene';
 const lapOf=id=>MAPS[id].laps||(small(id)?2:1);
 // ----- championnats : points 25-18-15-12-10-8-6-4-2-1, gains à la fin -----
@@ -212,7 +212,9 @@ export function qrSet(S,k,d){const L=qrOpts(S).find(o=>o[0]===k)[1],v=L[(L.index
 export function qrOpp(S,n=6){const q=qr(S),me=car(q.car),p=Q.PI[me.id],op=qrVal(S,'op')||'cat',nas=NASC.includes(me.id);if(seul(q.ty))return[];let L=CARS.filter(c=>c.id!==me.id),h=(q.s||1)+op.length*77+CARS.indexOf(me)*13;const r=()=>(h=(h*48271+11)%2147483647)/2147483647;const up=S.cars?.[me.id]?.up||{},m=spec(me,up),ids=A=>A.map(c=>c.id),mel=A=>{for(let i=A.length;i-->1;){const j=r()*(i+1)|0;[A[i],A[j]]=[A[j],A[i]]}return A};L=L.filter(c=>!NASC.includes(c.id));let A;
  // au hasard dans la catégorie, sans tenir compte de la puissance ; une petite catégorie est complétée par les voitures les plus proches
  if(op==='nascar'||op==='cat'&&nas)A=mel(NASC.slice());else if(op==='fort')A=Q.rivaux(me.id,{up,r,n,fort:true}).filter(id=>nas||!NASC.includes(id));else A=mel(ids(op==='tout'?L.filter(c=>F1(c.id)===F1(me.id)):L.filter(c=>c.cat===(op==='cat'?me.cat:op))));
- if(A.length<4||op==='cat'&&A.length<8&&!nas&&!F1(me.id))for(const id of Q.rivaux(me.id,{up,r,n:8}))if(A.length<8&&!A.includes(id)&&!NASC.includes(id))A.push(id);return A.slice(0,n)}
+ if(A.length<4||op==='cat'&&A.length<8&&!nas&&!F1(me.id))for(const id of Q.rivaux(me.id,{up,r,n:8}))if(A.length<8&&!A.includes(id)&&!NASC.includes(id))A.push(id);
+ // des préparations de fou dans la course de ta catégorie : trois voitures tirées au hasard, jamais en face à face
+ if(op==='cat'&&!nas&&!F1(me.id)&&q.ty!=='duel'&&q.ty!=='chasse'){const V=mel(FOU.filter(id=>id!==me.id&&!A.includes(id)));A=A.slice(0,20);for(const p of[1,4,7])if(p<=A.length&&V.length)A.splice(p,0,V.pop())}return A.slice(0,n)}
 // la prime suit le défi : niveau choisi et écart entre ta voiture et celles des rivaux
 export function qrF(S){const q=qr(S),L=qrOpp(S),k={facile:.7,normal:1,difficile:1.3}[S.diff]||1;if(!L.length)return 1;const d=L.reduce((a,id)=>a+Q.PI[id],0)/L.length-Q.PI[q.car];return Math.max(.2,Math.min(1.8,k*(1+Math.max(-.7,Math.min(.4,d/220)))))}
 export const qrCr=S=>{const q=qr(S),f=qrF(S),n=qrVal(S,'laps')||1,k=q.ty==='champ'?q.m.length*3000*Math.sqrt(n)+3000:q.ty==='duel'?3500*Math.sqrt(n):q.ty==='libre'?0:5000;return Math.round(k*f*(['champ','endur','elim'].includes(q.ty)?Math.min(1,.4+(qrVal(S,'n')||0)/15):1)/100)*100};
