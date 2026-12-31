@@ -1,7 +1,7 @@
 // Carrière de pilote : saisons, championnats, écuries, contrats, sponsors, développement de la voiture, invitations, transferts.
 // La carrière a son argent (ca.eur), son garage (ca.gar) et ses licences (ca.niv) : rien ne vient du jeu libre et rien n'y retourne.
 // Tout tient dans S.ca. Ce fichier ne dessine rien : les écrans sont dans carvue.js.
-import {CARS,UPS,spec,PIECES,GRP,moderne} from './cars.js';import {MAPS,layout} from './maps.js';
+import {CARS,UPS,spec,PIECES,GRP,GAR,PIG,PWR,NG,permisP,moderne} from './cars.js';import {MAPS,layout} from './maps.js';
 export const PTS=[25,18,15,12,10,8,6,4,2,1],PTS2=[8,7,6,5,4,3,2,1];
 const N='Nora',cl=(x,a,b)=>x<a?a:x>b?b:x;
 // hasard reproductible : une saison donnée se rejoue à l'identique
@@ -79,7 +79,7 @@ export function vendre(S,id){const ca=S.ca;if(!ca.gar[id]||!vendable(ca,id))retu
 export function prendre(S,id){const ca=S.ca;if(!ca.gar[id])return false;if(!ca.off&&(!admis(chOf(ca.ch),id)||ca.et))return false;ca.v=id;return true}
 export function develop(S,k,id=S.ca.v){const ca=S.ca,u=ca.gar[id];if(!u)return false;const L=aMonter(k,u),p=L.reduce((a,q)=>a+coutC(ca,id,u[q]||0),0);if(!L.length||ca.eur<p||depasse(ca,id,L))return false;ca.eur-=p;for(const q of L)u[q]=(u[q]||0)+1;return true}
 // « *mot » : le kit complet d'une famille, sinon une seule pièce
-export const aMonter=(k,u,pw)=>{const N=pw?6:4,ok=q=>pw||!q[3];if(k[0]!=='*')return PIECES.some(q=>q[0]===k&&ok(q))&&(u[k]||0)<N?[k]:[];const P=GRP.find(g=>g[0]===k.slice(1))?.[2].filter(ok).map(q=>q[0])||[],m=Math.min(...P.map(q=>u[q]||0));return m>=N?[]:P.filter(q=>(u[q]||0)===m)};
+export const aMonter=(k,u,pw)=>{const N=pw?NG:4,L=pw?PIG:PIECES,/* power build : pas plus haut que le moteur */ok=q=>!pw||!PWR.includes(q)||(u[q]||0)<permisP(u);if(k[0]!=='*')return L.some(q=>q[0]===k)&&(u[k]||0)<N&&ok(k)?[k]:[];const P=(pw?GAR:GRP).find(g=>g[0]===k.slice(1))?.[2].map(q=>q[0])||[],m=Math.min(...P.map(q=>u[q]||0));return m>=N?[]:P.filter(q=>(u[q]||0)===m&&ok(q))};
 // volants d'usine : une écurie te prête sa voiture et te paie. Ils viennent avec les résultats, à partir du niveau professionnel
 export function volants(ca,rang=99){const r=rng(mix(ca.sd,ca.s,77)),L=[],add=(c,e)=>L.push({ch:c.id,eq:cl(e,0,c.e.length-1)});const b=ca.bil&&chOf(ca.bil.ch);
  if(b&&rang<=np(b)/2)for(const c of shuf(CH.filter(c=>c.niv<=ca.niv&&c.niv>=b.niv-1),r).sort((x,y)=>y.niv-x.niv).slice(0,3))add(c,rang===1?r()*2|0:rang<=3?1+(r()*3|0):c.e.length-1-(r()*2|0));
