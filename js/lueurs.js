@@ -36,3 +36,13 @@ export class Orage{constructor(sc){this.t=9+Math.random()*10;this.a=9;this.f=0;t
  up(dt,pluie,cam,sol,son){if(pluie>.6&&(this.t-=dt)<0){this.t=13+Math.random()*24;this.a=0;this.d=cam.fov/260*(Math.random()*2-1);const e=cam.matrixWorld.elements,y=Math.atan2(-e[8],-e[10])+this.d,D=1500+Math.random()*900;this.m.position.set(cam.position.x+Math.sin(y)*D,sol+250,cam.position.z+Math.cos(y)*D);this.u.g.value=Math.random()*50;son((D-1000)/700,cl(1.35-D/2600,.3,1),Math.sin(-this.d*2))}
   this.a+=dt;const a=this.a,k=a<.9?Math.max(Math.exp(-a*9)*.8,a>.16?Math.exp(-(a-.16)*5.5):0):0;this.u.k.value=k;this.m.visible=k>.01;return calme()?0:k}
  free(){this.m.removeFromParent();this.m.geometry.dispose();this.m.material.dispose()}}
+
+// --- aspiration : l'air du sillage file le long de la voiture, d'autant plus visible que l'effet est fort
+export class Sillage{constructor(sc,mob){const n=mob?22:36,g=new T.BufferGeometry(),q=new Float32Array(n*12),e=new Float32Array(n*8),ix=[];
+  for(let i=0;i<n;i++){const s=[Math.random(),Math.random(),Math.random()];for(let j=0;j<4;j++){q.set(s,(i*4+j)*3);e.set([j&1,j>>1],(i*4+j)*2)}const a=i*4;ix.push(a,a+2,a+1,a+1,a+2,a+3)}
+  g.setAttribute('position',new T.BufferAttribute(q,3));g.setAttribute('e',new T.BufferAttribute(e,2));g.setIndex(ix);
+  this.u={t:{value:0},k:{value:0},l:{value:3}};this.m=new T.Mesh(g,new T.ShaderMaterial({uniforms:this.u,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
+   vertexShader:`attribute vec2 e;uniform float t,l;varying vec2 v;varying float a;void main(){float an=position.x*3.5-.18,r=1.25+position.y*.75,p=fract(position.z+t*(.8+position.y*.5)),z=11.-p*19.;vec3 c=vec3(cos(an)*r,.28+max(0.,sin(an))*r*.95,z+(e.y-.5)*l);float w=.015+.016*position.y;c+=vec3(-sin(an),cos(an),0.)*(e.x-.5)*w*2.;v=e;a=smoothstep(0.,.25,p)*(1.-smoothstep(.7,1.,p))*(.45+.55*position.z);gl_Position=projectionMatrix*modelViewMatrix*vec4(c,1.);}`,
+   fragmentShader:`uniform float k;varying vec2 v;varying float a;void main(){float x=1.-abs(v.x*2.-1.),y=sin(v.y*3.1416);gl_FragColor=vec4(vec3(.82,.9,1.),x*y*a*k);}`}));this.m.frustumCulled=false;this.m.renderOrder=6;this.m.visible=false;sc.add(this.m)}
+ up(dt,k,on){const d=on?Math.max(0,Math.min(1,((k.draft||0)-.05)/.33)):0,m=this.m;this.u.k.value+=(d*.95-this.u.k.value)*Math.min(1,dt*7);if(!(m.visible=this.u.k.value>.012))return;const V=Math.max(k.u,0);this.u.t.value=(this.u.t.value+dt*Math.min(3.4,.6+V/45))%1000;this.u.l.value=1.6+Math.min(5,V*.03);m.position.set(k.x,k.y,k.z);m.rotation.y=k.yaw}
+ free(){this.m.removeFromParent();this.m.geometry.dispose();this.m.material.dispose()}}

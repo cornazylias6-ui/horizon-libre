@@ -22,7 +22,7 @@ export class Car{
  snap(){this.hist.push({P:[...this.P],Q:[...this.Q],V:[...this.V],W:[...this.W],steer:this.steer,gear:this.gear,rpm:this.rpm,om:this.wh.map(w=>w.om),an:this.wh.map(w=>w.ang)});if(this.hist.length>220)this.hist.shift()}
  rewind(){const o=this.hist.pop();if(!o)return false;const{om,an,...r}=o;Object.assign(this,r);this.wh.forEach((w,i)=>{w.om=om[i];w.ang=an[i];w.pc=w.c});this.pose();return true}
  pose(){const U=rot(this.Q,0,1,0),F=rot(this.Q,0,0,1);this.U=U;this.F=F;this.L=rot(this.Q,1,0,0);this.yaw=Math.atan2(F[0],F[2]);const H=this.H,o=this.zo;this.x=this.P[0]-U[0]*H-F[0]*o;this.y=this.P[1]-U[1]*H-F[1]*o;this.z=this.P[2]-U[2]*H-F[2]*o;this.u=dot(this.V,F)}
- torque(rpm){const s=this.s,w=Math.max(rpm,700)*Math.PI/30;if(rpm>s.red)return 0;if(!s.cyl)return Math.min(s.nm,this.PW/w);const sp=cl(rpm/(s.turbo?3300:2300),0,1);const nm=s.turbo?s.nm*(.42+.2*sp+.38*this.bo):s.nm*(.6+.4*sp);return Math.min(nm,this.PW/w*(s.turbo?.55+.45*this.bo:1))}
+ torque(rpm){const s=this.s,w=Math.max(rpm,700)*Math.PI/30;/* dans l'aspiration, le dernier rapport s'allonge : la voiture dépasse vraiment sa vitesse de pointe */if(rpm>s.red&&!(this.draft>.015&&this.gear===s.gears))return 0;if(!s.cyl)return Math.min(s.nm,this.PW/w);const sp=cl(rpm/(s.turbo?3300:2300),0,1);const nm=s.turbo?s.nm*(.42+.2*sp+.38*this.bo):s.nm*(.6+.4*sp);return Math.min(nm,this.PW/w*(s.turbo?.55+.45*this.bo:1))}
  shift(d){const n=cl(this.gear+d,1,this.s.gears);if(n!==this.gear&&this.shiftT<=0){this.gear=n;this.shiftT=.17*(this.s.bt||1)}}
  step(dt,inp){const s=this.s,m=s.kg,n=2,h=dt/n,H=this.H;this.pose();const V=Math.hypot(this.V[0],this.V[2]);let u=this.u;const v=dot(this.V,this.L);
   // sol, une fois par pas
@@ -51,7 +51,7 @@ export class Car{
   this.shiftT-=dt;const R=this.gear<0?-this.ratio[0]*.95:this.ratio[this.gear-1],W=this.wh,dw=s.front?W:[W[2],W[3]];const wm=dw.reduce((a,w)=>a+w.om,0)/dw.length,bs=Math.abs(wm)*30/Math.PI;const clutch=this.gear<2&&bs*Math.abs(R)<2600;const rt=this.shiftT>0?Math.max(1000,this.rpm-dt*9000):Math.max(bs*Math.abs(R),900+thr*(clutch?2900:0));this.rpm+=(cl(rt,850,s.red*1.03)-this.rpm)*Math.min(1,dt*22);
   if(this.auto&&this.gear>0&&this.shiftT<=-.15&&!inp.hb){const q=Math.max(u,0)/s.r*30/Math.PI;if((q*R>s.red*(thr>.6?.95:.6)||this.rpm>s.red*.97&&q*R>s.red*.82)&&this.gear<s.gears)this.shift(1);else if(this.gear>1&&q*this.ratio[this.gear-2]<s.red*(thr>.85?.78:.42))this.shift(-1)}
   if(s.turbo){const lag=s.year<1992?.75:s.year<2006?.42:.22,bt=cl((this.rpm-1700)/2100,0,1)*thr;this.bo+=(bt-this.bo)*Math.min(1,dt/(bt>this.bo?lag:.25))}
-  let Te=this.shiftT>0?0:this.torque(this.rpm)*thr;const kmax=Math.max(...dw.map(w=>w.k*Math.sign(R)));const kl=drift?.4:.14;// antipatinage léger : il laisse l'arrière décrocher si on insiste
+  let Te=this.shiftT>0?0:this.torque(this.rpm)*thr*Math.min(1,s.red*1.03/Math.max(rt,1));/* au-delà du régime maximal, la puissance reste celle du moteur */const kmax=Math.max(...dw.map(w=>w.k*Math.sign(R)));const kl=drift?.4:.14;// antipatinage léger : il laisse l'arrière décrocher si on insiste
   if(this.assist&&!simu)this.cut+=((kmax>kl?cl(1-(kmax-kl)*3.5,.3,1):1)-this.cut)*Math.min(1,dt*18);else this.cut=1;Te*=this.cut*(1-.85*(this.esp||0));if(pil&&!simu&&thr>0){// cercle d'adhérence : les roues motrices ne reçoivent que ce que le virage leur laisse
    const Nd=dw.reduce((a,w)=>a+w.N,0),fr=mu0*Nd*Math.sqrt(Math.max(.05,1-Math.min(1,dem*dem)))*.95*s.r/(Math.abs(R)*.88);Te=Math.min(Te,Math.max(fr,0))}if(thr<.05&&Math.abs(u)>2&&this.shiftT<=0)Te=-(s.nm*.07+this.rpm*.006);
   const Td=Te*R*.88*(this.gear<0&&u<-11?0:1),Ie=this.shiftT>0?0:.13*R*R/dw.length;
@@ -70,7 +70,7 @@ export class Car{
    // différentiels à glissement limité : couple de blocage borné, proportionnel au couple moteur
    const lk=(A,B,Tm,J)=>{const a=A.reduce((q,w)=>q+w.om,0)/A.length,b=B.reduce((q,w)=>q+w.om,0)/B.length,d=a-b,j=cl(d/2,-Tm*h/J,Tm*h/J);for(const w of A)w.om-=j;for(const w of B)w.om+=j},Ta=Math.abs(Td),Jd=1.3+Ie;
    if(s.front<1||!s.front)lk([W[2]],[W[3]],60+Ta*(1-(s.front||0))*.35,Jd);if(s.front)lk([W[0]],[W[1]],30+Ta*s.front*.2,Jd);if(s.front&&s.front<1&&!inp.hb)lk([W[0],W[1]],[W[2],W[3]],50+Ta*.3,Jd*2);
-   const vv=Math.hypot(...this.V),dg=this.drag*vv*(1-this.draft);for(let j=0;j<3;j++)Fo[j]-=this.V[j]*dg;const df=u*u*(s.aero||.32);for(let j=0;j<3;j++)Fo[j]-=U[j]*df;this.air=on<2;
+   const vv=Math.hypot(...this.V),dg=this.drag*vv*(1-Math.min(.76,this.draft*1.6));for(let j=0;j<3;j++)Fo[j]-=this.V[j]*dg;const df=u*u*(s.aero||.32);for(let j=0;j<3;j++)Fo[j]-=U[j]*df;this.air=on<2;
    if(this.air){To[0]-=this.W[0]*this.I[0]*1.2;To[2]-=this.W[2]*this.I[2]*1.2}
    const kf=Math.min(1,h*9),ax=dot(Fo,F)/m+G*F[1],ay=dot(Fo,L)/m+G*L[1];this.ax+=(ax-this.ax)*kf;this.ay+=(ay-this.ay)*kf;for(let j=0;j<3;j++)this.V[j]+=Fo[j]/m*h;
    if(pil&&!simu&&on>2){const bm=drift?.72:.5,ob=Math.max(0,Math.abs(this.beta)-Math.max(.1,Math.abs(bT))-.05),gd=cl(Math.max(dr0,ob*7,(Math.abs(this.beta)-bm)*8),0,1),lim=5+9*cl(ob*4,0,1);// au-delà de l'angle voulu, la voiture est ramenée vers sa trajectoire
