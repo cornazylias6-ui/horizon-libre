@@ -230,7 +230,7 @@ export const NG=8,NIVG=['Série','Rue','Sport','Club','Course','Compétition','E
  ['aer','Aérodynamique',[['a1','Lame avant',{a:.22}],['a2','Aileron',{a:.36}],['a3','Fond plat',{a:.2,v:.075}],['a4','Diffuseur',{a:.24}],['a5','Carrosserie lissée',{v:.18}]]],
  // power build : chaque niveau multiplie la puissance de quelques pour cent. Il demande tout le moteur au même niveau
  ['pwr','Power Build',[['x1','Bloc renforcé',{x:1/7}],['x2','Moteur forgé',{x:1/7}],['x3','Gros turbo',{x:1/7}],['x4','Second turbo',{x:1/7}],['x5','Compresseur volumétrique',{x:1/7}],['x6','Kit méthanol',{x:1/7}],['x7','Carburant course',{x:1/7}],['x8','Pneus slick',{g:.36}]]]];
-export const PIG=GAR.flatMap(g=>g[2]),PWR=GAR.find(g=>g[0]==='pwr')[2].map(p=>p[0]),MOT=GAR[0][2].map(p=>p[0]),COUTP=[300,800,1800,4000,9000,19000,38000,70000],coutP=(k,l)=>COUTP[l]*(PWR.includes(k)?2:1);
+export const PIG=GAR.flatMap(g=>g[2]),PWR=GAR.find(g=>g[0]==='pwr')[2].map(p=>p[0]),MOT=GAR[0][2].map(p=>p[0]),COUTP=[300,800,1800,4000,8000,15000,26000,42000],coutP=(k,l)=>COUTP[l]*(PWR.includes(k)?2:1);
 // niveau de power build permis par le moteur, et valeur des pièces montées (rendue en entier au démontage)
 export const permisP=u=>Math.min(...MOT.map(k=>u[k]||0)),valeurP=u=>PIG.reduce((a,[k])=>{for(let l=0;l<Math.min(NG,u[k]||0);l++)a+=coutP(k,l);return a},0);
 // ancien atelier : ce que les pièces ont coûté, aux prix payés à l'époque
