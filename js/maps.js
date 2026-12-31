@@ -104,7 +104,11 @@ MAPS.heures={name:'Circuit des 24 Heures',desc:'Huit kilomètres, une ligne droi
 // autoroute de dix kilomètres toute droite, six voies : on part de la ville, on traverse la campagne, on arrive dans une autre ville. Terrain étiré sur la longueur (SX), deux virages au bout pour revenir en balade
 MAPS.droite={name:'Autoroute 10 km',desc:'Six voies, dix kilomètres tout droit, pied au plancher',W:11.2,s0:.075,snow:900,SX:11232,dist:1e4,doux:.45,names:{rapide:'Autoroute'},th:{trees:1.5,tufts:.3,v:[1.05,1,.9]},
   v:[[-5500,330,250,20,'rapide'],[-3000,330.3,300,27,'rapide'],[-900,330,300,20,'rapide'],[1300,330.3,300,29,'rapide'],[3400,330,300,21,'rapide'],[5500,330,250,24,'rapide'],[5500,-330,250,24,'rapide'],[0,-330.3,300,32,'rapide'],[-5500,-330,250,22,'rapide']]};
-if(typeof location!=='undefined'&&/claude|anthropic/.test(location.hostname))delete MAPS.droite;
+// deux autoroutes de montagne, dix kilomètres sans un virage : de la ville au sommet enneigé (1 220 m), puis la même vallée vue d'en haut. La pente est douce aux deux bouts et atteint 16 % au milieu
+const PENTE={W:11.2,s0:.0155,snow:800,SX:11232,dist:1e4,doux:.5,pente:1,hmax:960,th:{trees:1.7,tufts:.3,v:[1,1,.94]}},R4=(a,b)=>[[-5500,330,250,a,'rapide'],[5500,330,250,b,'rapide'],[5500,-330,250,b,'rapide'],[-5500,-330,250,a,'rapide']];
+MAPS.montee={...PENTE,name:'La Grande Montée',desc:'Dix kilomètres tout droit, 1 200 mètres à grimper jusqu’à la neige',names:{rapide:'La Grande Montée'},v:R4(20,1220)};
+MAPS.descente={...PENTE,name:'La Grande Descente',desc:'Dix kilomètres tout droit, du sommet enneigé à la ville, sans lever le pied',names:{rapide:'La Grande Descente'},v:R4(1220,20)};
+if(typeof location!=='undefined'&&/claude|anthropic/.test(location.hostname)){delete MAPS.droite;delete MAPS.montee;delete MAPS.descente}
 // longueur d'une course en km : la ligne droite se court d'un bout à l'autre, le reste en tours
 export const km=(id,n=1)=>MAPS[id].dist?MAPS[id].dist/1000:layout(id).len*n/1000;
 const memo={};
