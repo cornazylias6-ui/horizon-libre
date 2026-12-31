@@ -107,8 +107,11 @@ MAPS.droite={name:'Autoroute 10 km',desc:'Six voies, dix kilomètres tout droit,
 // deux autoroutes de montagne, dix kilomètres sans un virage : de la ville au sommet enneigé (1 220 m), puis la même vallée vue d'en haut. La pente est douce aux deux bouts et atteint 16 % au milieu
 const PENTE={W:11.2,s0:.0155,snow:800,SX:11232,dist:1e4,doux:.5,pente:1,hmax:960,th:{trees:1.7,tufts:.3,v:[1,1,.94]}},R4=(a,b)=>[[-5500,330,250,a,'rapide'],[5500,330,250,b,'rapide'],[5500,-330,250,b,'rapide'],[-5500,-330,250,a,'rapide']];
 MAPS.montee={...PENTE,name:'La Grande Montée',desc:'Dix kilomètres tout droit, 1 200 mètres à grimper jusqu’à la neige',names:{rapide:'La Grande Montée'},v:R4(20,1220)};
-MAPS.descente={...PENTE,name:'La Grande Descente',desc:'Dix kilomètres tout droit, du sommet enneigé à la ville, sans lever le pied',names:{rapide:'La Grande Descente'},v:R4(1220,20)};
-if(typeof location!=='undefined'&&/claude|anthropic/.test(location.hostname)){delete MAPS.droite;delete MAPS.montee;delete MAPS.descente}
+MAPS.descente={...PENTE,name:'La Grande Descente',desc:'Dix kilomètres tout droit, du sommet enneigé à la ville',names:{rapide:'La Grande Descente'},v:R4(1220,20)};
+// ovale géant de 30 km : 8 km plats tout droit, puis deux demi-tours de 2,2 km de rayon, relevés, qui montent vers un sommet enneigé et en redescendent. prof = [distance, altitude], dev = dévers maximal
+MAPS.anneau={W:11.2,s0:.03,snow:800,SX:13400,SZ:5200,dist:3e4,doux:.5,pente:1,hmax:960,geant:1,dev:.3,plaine:1,th:{trees:2.2,tufts:.3,v:[1,1,.94]},name:'L’Anneau géant',desc:'30 km à fond : ligne droite, grosse montée, neige, grosse descente',names:{rapide:'L’Anneau géant'},prof:[[3500,20],[11700,20],[22800,1040]],
+ v:[[-6327,2227,2227,20,'rapide'],[6327,2227,2227,20,'rapide'],[6327,-2227,2227,20,'rapide'],[-6327,-2227,2227,20,'rapide']]};
+if(typeof location!=='undefined'&&/claude|anthropic/.test(location.hostname)){delete MAPS.droite;delete MAPS.anneau;delete MAPS.montee;delete MAPS.descente}
 // longueur d'une course en km : la ligne droite se court d'un bout à l'autre, le reste en tours
 export const km=(id,n=1)=>MAPS[id].dist?MAPS[id].dist/1000:layout(id).len*n/1000;
 const memo={};
@@ -120,12 +123,12 @@ export function layout(id){if(memo[id])return memo[id];const m=MAPS[id],V=m.v,n=
  for(let i=0;i<n;i++){const c=C[i],d=C[(i+1)%n],zo=c.q[4],pz=V[(i-1+n)%n][4],k=Math.max(2,Math.ceil(c.R*Math.abs(c.t)/1.5)),sg=Math.sign(c.t),ox=c.q[0]-c.a[0]*c.T-c.a[1]*c.R*sg,oz=c.q[1]-c.a[1]*c.T+c.a[0]*c.R*sg,a0=Math.atan2(c.q[1]-c.a[1]*c.T-oz,c.q[0]-c.a[0]*c.T-ox);let mid;for(let j=0;j<=k;j++){const u=a0+c.t*j/k;add(ox+Math.cos(u)*c.R,oz+Math.sin(u)*c.R,j<k/2?pz:zo);if(j===k>>1)mid=L}key.push([mid,c.q[3]]);
   const x0=c.q[0]+c.b[0]*c.T,z0=c.q[1]+c.b[1]*c.T,x1=d.q[0]-c.b[0]*d.T,z1=d.q[1]-c.b[1]*d.T,l=Math.hypot(x1-x0,z1-z0),h=Math.floor(l/1.5);if(i===0)s0=L+l*m.s0;for(let j=1;j<h;j++)add(x0+(x1-x0)*j/h,z0+(z1-z0)*j/h,zo)}
  {const a=pts[0],b=pts[pts.length-1];L+=Math.hypot(a[0]-b[0],a[1]-b[1])}
- const alt=s=>{for(let i=0;i<n;i++){const a=key[i],b=key[(i+1)%n],e=i===n-1?b[0]+L:b[0];let q=s;if(q<key[0][0])q+=L;if(q>=a[0]&&q<e){const u=(q-a[0])/(e-a[0]);return a[1]+(b[1]-a[1])*u*u*(3-2*u)}}return key[0][1]};
+ if(m.prof)key.splice(0,n,...m.prof);const nk=key.length,alt=s=>{for(let i=0;i<nk;i++){const a=key[i],b=key[(i+1)%nk],e=i===nk-1?b[0]+L:b[0];let q=s;if(q<key[0][0])q+=L;if(q>=a[0]&&q<e){const u=(q-a[0])/(e-a[0]);return a[1]+(b[1]-a[1])*u*u*(3-2*u)}}return key[0][1]};
  const N=Math.round(L),X=new Float64Array(N),Z=new Float64Array(N),Y=new Float64Array(N),O=[];let j=0;const st=pts.length;for(let i=0;i<N;i++){const s=(s0+i*L/N)%L;j=0;let lo=0,hi=st-1;while(lo<hi){const c=(lo+hi+1)>>1;if(pts[c][2]<=s)lo=c;else hi=c-1}const a=pts[lo],b=pts[(lo+1)%st],e=(lo+1===st?L:b[2]),u=(s-a[2])/Math.max(1e-6,e-a[2]);X[i]=a[0]+(b[0]-a[0])*u;Z[i]=a[1]+(b[1]-a[1])*u;Y[i]=alt(s);O.push(a[3])}
- const sm=(A,w)=>{const B=new Float64Array(N);let s=0;for(let i=-w;i<=w;i++)s+=A[(i+N)%N];for(let i=0;i<N;i++){B[i]=s/(2*w+1);s+=A[(i+w+1)%N]-A[(i-w+N)%N]}A.set(B)};for(let i=0;i<2;i++){sm(X,9);sm(Z,9);sm(Y,45)}
+ const sm=(A,w)=>{const B=new Float64Array(N);let s=0;for(let i=-w;i<=w;i++)s+=A[(i+N)%N];for(let i=0;i<N;i++){B[i]=s/(2*w+1);s+=A[(i+w+1)%N]-A[(i-w+N)%N]}A.set(B)};for(let i=0;i<2;i++){sm(X,m.geant?150:9);sm(Z,m.geant?150:9);sm(Y,45)}
  const D=[0];for(let i=1;i<=N;i++)D.push(D[i-1]+Math.hypot(X[i%N]-X[i-1],Y[i%N]-Y[i-1],Z[i%N]-Z[i-1]));const len=D[N],M=Math.round(len/4),P=[],zone=[];let k=0;for(let i=0;i<M;i++){const s=i*len/M;while(D[k+1]<s)k++;const u=(s-D[k])/(D[k+1]-D[k]),b=(k+1)%N;P.push({x:X[k]+(X[b]-X[k])*u,y:Y[k]+(Y[b]-Y[k])*u,z:Z[k]+(Z[b]-Z[k])*u});zone.push(O[k])}
  for(let i=0;i<M;i++){const a=P[i],q=P[(i+1)%M],b=P[(i-1+M)%M],x=q.x-b.x,z=q.z-b.z,l=Math.hypot(x,z);a.tx=x/l;a.tz=z/l}
  for(let i=0;i<M;i++){const a=P[(i-2+M)%M],b=P[(i+2)%M];P[i].k=Math.atan2(a.tx*b.tz-a.tz*b.tx,a.tx*b.tx+a.tz*b.tz)/(4*len/M)}
- {const mb=m.bank||.055,ga=m.bank?80:7;let b=P.map(p=>cl(p.k*ga,-mb,mb)),w=m.bank?11:5;for(let t=0;t<2;t++)b=b.map((_,i)=>{let s=0;for(let j=-w;j<=w;j++)s+=b[(i+j+M)%M];return s/(2*w+1)});P.forEach((p,i)=>p.b=b[i])}
+ {const mb=m.bank||m.dev||.055,ga=m.bank?80:m.dev?m.dev*2300:7;let b=P.map(p=>cl(p.k*ga,-mb,mb)),w=m.bank?11:m.dev?35:5;for(let t=0;t<(m.dev?3:2);t++)b=b.map((_,i)=>{let s=0;for(let j=-w;j<=w;j++)s+=b[(i+j+M)%M];return s/(2*w+1)});P.forEach((p,i)=>p.b=b[i])}
  const tr=m.bosses?tracer(P,m):{};
  return memo[id]={P,M,len,zone,bad,...tr}}
