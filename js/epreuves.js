@@ -42,13 +42,14 @@ export class Menace{
  free(){for(const s of this.sp){s.removeFromParent();s.material.dispose()}this.tx.dispose();document.body.classList.remove('dang')}}
 // ----- balade : cinq zones par map, trois étoiles chacune, lancées en passant sous une arche -----
 export const ZT={vit:['Zone de vitesse','#ff7a4a','VITESSE'],drift:['Zone de drift','#c46bff','DRIFT'],sprint:['Sprint','#ffc93c','SPRINT'],ligne:['Trajectoire parfaite','#4fc3ff','TRAJECTOIRE']};
+/* une arche retirée rend sa mémoire : sinon chaque course en laissait une trentaine de morceaux */const jeter=g=>{g.removeFromParent();g.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}})};
 const arche=(W,c,t,n)=>{const g=new T.Group(),m=new T.MeshBasicMaterial({color:c,toneMapped:false}),nr=new T.MeshStandardMaterial({color:'#17181c',roughness:.5}),b=(w,h,d,x,y,o)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),o);q.position.set(x,y,0);g.add(q)},X=W+.7;for(const x of[-X,X]){b(.42,5.6,.42,x,2.8,nr);b(.1,5.2,.5,x-Math.sign(x)*.2,2.7,m)}
  const tx=canvas(1024,128,(q,w,h)=>{q.fillStyle='#17181c';q.fillRect(0,0,w,h);q.fillStyle=c;q.fillRect(0,h-10,w,10);q.fillStyle='#fff';q.font='800 74px Archivo,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(t+(n>=0?'  '+'★'.repeat(n)+'☆'.repeat(3-n):''),w/2,h/2)});tx.anisotropy=8;const pn=new T.Mesh(new T.PlaneGeometry(X*2+.4,(X*2+.4)/8),new T.MeshBasicMaterial({map:tx,toneMapped:false}));pn.position.set(0,5.6,-.24);pn.rotation.y=Math.PI;g.add(pn);b(X*2+.4,(X*2+.4)/8,.4,0,5.6,nr);return g};
 export class Zones{
  constructor(sc,w,L,v,got){this.w=w;this.L=L;this.v=v;this.sc=sc;const M=w.M,K=5,k=courbe(w),n=this.n=Math.min(Math.round(620/w.ds),Math.floor(M*.13)),R=[];for(let j=0;j<K;j++){const i=Math.floor(M*(j+.3)/K);let c=0,s=0;for(let a=0;a<n;a++){const q=(i+a)%M;c+=Math.abs(k[q]);s+=v[q]}R.push({i,c,s,j})}
   const bk=MAPS[w.id]?.bank,A=R.slice().sort((a,b)=>b.s-a.s);A[0].t='vit';const T2=R.filter(z=>!z.t).sort((a,b)=>b.c-a.c);if(!bk)T2[0].t='drift';const r=R.filter(z=>!z.t);r.forEach((z,q)=>z.t=['ligne','sprint','vit','ligne'][q]);
   this.z=R;for(const z of R){z.st=got?.[z.j]||0;z.p=this.pal(z);this.pose(z)}this.fin=arche(w.W,'#ffffff','FIN DE ZONE',-1);this.fin.visible=false;sc.add(this.fin);this.a=null}
- pose(z){z.g?.removeFromParent();z.g=arche(this.w.W,ZT[z.t][1],ZT[z.t][2],z.st);this.met(z.g,z.i);this.sc.add(z.g)}
+ pose(z){if(z.g)jeter(z.g);z.g=arche(this.w.W,ZT[z.t][1],ZT[z.t][2],z.st);this.met(z.g,z.i);this.sc.add(z.g)}
  met(g,i){const q=this.w.at(i%this.w.M,0);g.position.set(q.x,q.y,q.z);g.rotation.y=Math.atan2(q.tx,q.tz)}
  // paliers adaptés à la voiture : calculés sur sa vitesse possible à cet endroit
  pal(z){const M=this.w.M,ds=this.w.ds,v=this.v;let t=0,m=0,mj=0;for(let a=0;a<this.n;a++){const q=v[(z.i+a)%M];t+=ds/Math.max(8,q*.9);m=Math.max(m,q)}if(z.t==='vit')return[.66,.78,.88].map(q=>Math.round(m*3.6*q/5)*5);if(z.t==='drift')return[1200,3000,6500].map(q=>Math.round(q*this.n*ds/600/100)*100);if(z.t==='sprint')return[1.4,1.22,1.1].map(q=>+(t*q).toFixed(1));return[55,72,86]}
@@ -62,4 +63,4 @@ export class Zones{
  fmt(z,v){return z.t==='vit'?Math.round(v)+' km/h':z.t==='drift'?Math.round(v).toLocaleString('fr-FR')+' pts':z.t==='sprint'?v.toFixed(1).replace('.',',')+' s':Math.round(v)+' %'}
  texte(){const a=this.a,z=a.z;return[this.fmt(z,a.val||0),`${ZT[z.t][0]} · ${z.p.map((q,i)=>'★'.repeat(i+1)+' '+(z.t==='drift'?q.toLocaleString('fr-FR'):(''+q).replace('.',','))).join(' ')} · ${Math.round(a.r??0)} m`]}
  vis(o){for(const z of this.z)z.g.visible=o;if(!o)this.stop()}
- free(){for(const g of[...this.z.map(z=>z.g),this.fin])g.removeFromParent()}}
+ free(){for(const g of[...this.z.map(z=>z.g),this.fin])jeter(g)}}
