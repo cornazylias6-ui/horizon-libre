@@ -143,8 +143,8 @@ const force=(ca,c,p,j)=>{const b=c.sk+Math.min(.018,(ca.s-1)*.0025),r=rng(mix(ca
 export const numP=(ca,j)=>{const b=(CH.indexOf(chOf(ca.ch))*7+3)%11,n=2+(j*7+b)%95;return n===(ca.num||7)?97:n};
 export function epreuve(S){actif(S);const ca=S.ca,c=chOf(ca.ch),a=ca.cal[ca.m],et=etapes(ca)[ca.et],car=ecu(ca)[ca.eq],len=layout(a.m).len/1000,me=ca.P.length,b={id:`carr${ca.s}_${ca.m}_${ca.et}`,mode:'carr',k:et.k,map:a.m,time:HT[a.t],laps:1,goal:3,only:1,cars:[vJ(ca)],up:upJ(ca),mod:(REG[ca.reg]||REG.eq)[2],col:car.c,eq:{n:car.n,i:ca.eq,no:ca.num||7},sk:c.sk,cr:BASE[c.niv]},G=(j,x={})=>({n:ca.P[j].p,col:ecu(ca)[ca.P[j].e].c,eq:{n:ecu(ca)[ca.P[j].e].n,i:ca.P[j].e,no:numP(ca,j)},car:ecu(ca)[ca.P[j].e].v,up:devE(ca,ca.P[j].e),sk:force(ca,c,ca.P[j],j),j,...x});
  const say=[[N,CONSEIL[a.m]]];
- if(a.inv){const riv=ca.P[ca.riv??0],t=a.inv,o={...b,k:'i',inv:t,type:t,n:et.n,cr:Math.round(BASE[c.niv]*1.6),say:[[t==='duel'||t==='chasse'?riv.n:'Organisateur',t==='duel'?`On règle ça ici, ${ca.nom} ? Un tour.`:t==='chasse'?'Je pars devant. Je te garde une place à l’arrivée.':TX[t]],...say]};
-  if(t==='duel'||t==='chasse')return{...o,riv:riv.p,rc:c.e[riv.e].c,opp:[c.e[riv.e].v],goal:1,head:115,gr:[G(ca.riv??0,t==='chasse'?{sk:c.sk-.04}:{})]};
+ if(a.inv){const ir=ca.P[ca.riv]?ca.riv:0,riv=ca.P[ir],t=a.inv,o={...b,k:'i',inv:t,type:t,n:et.n,cr:Math.round(BASE[c.niv]*1.6),say:[[t==='duel'||t==='chasse'?riv.n:'Organisateur',t==='duel'?`On règle ça ici, ${ca.nom} ? Un tour.`:t==='chasse'?'Je pars devant. Je te garde une place à l’arrivée.':TX[t]],...say]};
+  if(t==='duel'||t==='chasse')return{...o,riv:riv.p,rc:ecu(ca)[riv.e].c,opp:[ecu(ca)[riv.e].v],goal:1,head:115,gr:[G(ir,t==='chasse'?{sk:c.sk-.04}:{})]};
   if(t==='elim')return{...o,every:24,laps:99,goal:1,full:1,gr:ordreK(ca).slice(0,9).map(j=>G(j))};
   const r=rng(mix(ca.sd,ca.s,ca.m)),v=(t==='drift'?DRF:SHOW)[r()*(t==='drift'?DRF:SHOW).length|0],l={...o,cars:[v],up:{},mod:null,col:null,eq:null,full:1,opp:null};
   if(t==='drift')return{...l,lim:100,pts:3500,p2:8000,p3:14000};if(t==='radar')return{...l};return{...l,type:'survie',vol:1,laps:99,g1:8,g2:16,g3:26}}
