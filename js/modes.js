@@ -212,7 +212,7 @@ export const QT=[['course','Course','Départ groupé, premier à l’arrivée','
 export const QN=Object.fromEntries(QT.map(q=>[q[0],q[1]])),NASC=['nascar','monte','mustcup'],QCAT=['Compacte','Sportive','Japonaise','Rallye','Tout-terrain','Muscle car','Classique','Supercar','Hypercar','Endurance','Formule 1'];
 export const /* rivaux en piste : 24 pilotes sur les ovales NASCAR, 20 en Formule 1, 16 partout ailleurs */qrMax=(id,f1)=>f1?19:MAPS[id].field>20?23:15,F1=id=>car(id)?.cat==='Formule 1';
 const QL=[1,2,3,4,5,6,8,10,15,20],QNB=[1,2,3,5,7,9,11,13,15,17,19,23],rnd=a=>a[Math.random()*a.length|0],car=id=>CARS.find(c=>c.id===id);
-export const qrMap=(ty,id)=>MAPS[id].dist?['course','duel','champ','libre'].includes(ty):ty==='drift'?!bank(id):ty==='endur'?MAPS[id].W>=7&&MAPS[id].W<11&&!bank(id):id!=='arene'||!['radar','survie','chasse'].includes(ty);
+export const qrMap=(ty,id)=>MAPS[id].dist?['course','duel','champ','libre'].includes(ty):ty==='drift'?!bank(id):ty==='endur'?MAPS[id].W>=7&&MAPS[id].W<11&&!MAPS[id].rt&&!bank(id):id!=='arene'||!['radar','survie','chasse'].includes(ty);
 export function qr(S){const q=S.qr&&typeof S.qr==='object'?S.qr:S.qr={ty:'course',op:'cat',n:11,laps:2,m:[]};if(!QN[q.ty]||q.ty==='hasard')q.ty='course';if(!car(q.car))q.car=(CARS[S.car]||CARS[0]).id;if(!Array.isArray(q.m))q.m=[];q.m=q.m.filter(id=>MAPS[id]);if(q.ty==='champ'&&!q.m.length)qrTour(S);if(q.ty!=='champ'&&!qrMap(q.ty,S.map))S.map=Object.keys(MAPS).find(id=>qrMap(q.ty,id));return q}
 // tire quatre ou cinq circuits différents
 export function qrTour(S){const q=S.qr,K=Object.keys(MAPS).filter(id=>id!=='arene').sort(()=>Math.random()-.5);q.m=K.slice(0,4+(Math.random()*2|0));S.map=q.m[0];return q}

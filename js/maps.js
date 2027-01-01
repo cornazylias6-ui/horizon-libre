@@ -111,7 +111,20 @@ MAPS.descente={...PENTE,name:'La Grande Descente',desc:'Dix kilomètres tout dro
 // ovale géant de 30 km : 8 km plats tout droit, puis deux demi-tours de 2,2 km de rayon, relevés, qui montent vers un sommet enneigé et en redescendent. prof = [distance, altitude], dev = dévers maximal
 MAPS.anneau={W:11.2,s0:.03,snow:800,SX:13400,SZ:5200,dist:3e4,doux:.5,pente:1,hmax:960,geant:1,dev:.3,plaine:1,th:{trees:2.2,tufts:.3,v:[1,1,.94]},name:'L’Anneau géant',desc:'30 km à fond : ligne droite, grosse montée, neige, grosse descente',names:{rapide:'L’Anneau géant'},prof:[[3500,20],[11700,20],[22800,1040]],
  v:[[-6327,2227,2227,20,'rapide'],[6327,2227,2227,20,'rapide'],[6327,-2227,2227,20,'rapide'],[-6327,-2227,2227,20,'rapide']]};
-if(typeof location!=='undefined'&&/claude|anthropic/.test(location.hostname)){delete MAPS.droite;delete MAPS.anneau;delete MAPS.montee;delete MAPS.descente}
+// quatre très grands circuits : 21 m de large, des virages que l'on prend vite, pour les voitures les plus puissantes
+const GC=(name,desc,zone,th,v,o={})=>({name,desc,W:10.5,s0:.45,snow:900,SX:4700,SZ:4700,laps:1,names:{piste:zone||name},th,v:v.map(q=>[...q,'piste']),...o});
+MAPS.titans=GC('Circuit des Titans','Quinze kilomètres, trois kilomètres de ligne droite, aucun virage lent',0,{g:[.95,1.05,.82],f:[.85,.95,.75],r:[1,1,1],v:[1,1,1],trees:2.2,leafy:1},
+  [[-1650,1650,330,20],[1350,1750,300,26],[1900,1150,260,36],[1250,650,230,48],[1600,-150,260,56],[900,-600,280,50],[1500,-1400,300,40],[700,-1850,300,32],[-200,-1250,330,28],[-1100,-1750,300,30],[-1850,-1050,300,36],[-1150,-350,250,46],[-250,50,260,42],[-700,750,230,32],[-1750,650,280,24]]);
+MAPS.sommets=GC('Circuit des Sommets','Cent quatre-vingts mètres de dénivelé, de grandes courbes et des descentes à fond',0,{g:[.95,1.08,.72],f:[.82,.95,.7],r:[1.02,1.02,1.05],v:[1,1,1.02],trees:2.4,fir:'.95,1.02,.8',tuft:'1.2,1.25,.6'},
+  [[-1900,1350,300,30],[-900,1850,300,26],[150,1350,320,40],[1150,1800,300,62],[1900,1250,280,92],[1450,450,260,124],[1900,-400,280,156],[1250,-1000,260,182],[1550,-1750,260,200],[550,-1700,280,206],[150,-900,260,184],[-600,-1350,300,150],[-1500,-1800,280,120],[-1900,-950,280,96],[-1050,-400,260,80],[-1500,350,260,54]],{doux:.8});
+MAPS.sahara=GC('Grand Prix du Sahara','Douze kilomètres de piste immense entre les dunes, à faire de nuit à pleine vitesse',0,{sand:1,g:[1.55,1.18,.8],f:[1.5,1.12,.76],r:[1.6,1.1,.8],v:[1.5,1.15,.82],trees:0,tufts:.12,tuft:'1.7,1.4,.8',palm:1,rock:'#d8b288'},
+  [[-1850,1250,320,16],[1300,1500,320,20],[1850,700,300,24],[1000,250,260,28],[1500,-600,300,26],[1150,-1550,340,22],[150,-1100,300,20],[-500,-1700,320,18],[-1650,-1450,340,18],[-1250,-450,280,22],[-300,-100,280,26],[-900,500,260,20]],{doux:.5});
+MAPS.littoral=GC('Grand Prix de l’Océan','Quatorze kilomètres, de longues droites entre les palmiers',0,{g:[1.15,1.12,.78],f:[1,1,.75],r:[1.2,1.12,1],v:[1.15,1.05,.9],trees:.3,leafy:1,palm:1,tuft:'1.4,1.3,.75',rock:'#e0d2bc'},
+  [[1750,-1700,300,12],[1800,600,700,10],[1500,1700,320,12],[450,1800,300,18],[150,1000,260,30],[-650,1350,280,42],[-1700,1500,300,38],[-1750,500,280,46],[-900,150,250,58],[-1450,-700,280,48],[-1700,-1650,300,36],[-700,-1500,280,30],[-200,-650,260,34],[650,-900,280,24],[900,-1750,260,16]],{sea:x=>cl((x-1870)/60,0,1),doux:.7});
+// routes élargies : 15 m au lieu de 11 (rt : reste rangée dans les routes). Les spéciales de terre et les cols à épingles gardent leur largeur
+for(const k of['jp','alpes','canyon','neige','metropole','riviera','islande','boucle','ile','highlands','toscane','andes','tokyo','paris'])Object.assign(MAPS[k],{W:7.5,rt:1});
+for(const k of['gp','automne','ardennes','dunes','heures'])MAPS[k].W=9;
+if(typeof location!=='undefined'&&/claude|anthropic/.test(location.hostname)){delete MAPS.droite;delete MAPS.anneau;delete MAPS.montee;delete MAPS.descente;for(const k of['titans','sommets','sahara','littoral'])delete MAPS[k]}
 // longueur d'une course en km : la ligne droite se court d'un bout à l'autre, le reste en tours
 export const km=(id,n=1)=>MAPS[id].dist?MAPS[id].dist/1000:layout(id).len*n/1000;
 const memo={};
