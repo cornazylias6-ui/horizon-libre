@@ -20,24 +20,27 @@ const cars=(a,b)=>CARS.filter(c=>PI[c.id]>=a&&PI[c.id]<b).map(c=>c.id);
 // p : chance en %, puis soit cr [min,max], soit it (rareté), soit car [indice min, max[
 export const BOX={
  atelier:{n:'Caisse Atelier',cost:4000,col:'#8d949c',d:'Surtout de la personnalisation',t:[{p:40,cr:[1500,6000]},{p:35,it:0},{p:19,it:1},{p:5,it:2},{p:1,car:[0,560]}]},
- import:{n:'Conteneur Import',cost:15000,col:'#c8391f',d:'Une voiture sur cinq',pity:10,t:[{p:34,cr:[6000,20000]},{p:30,it:1},{p:16,it:2},{p:14,car:[0,700]},{p:5.5,car:[700,800]},{p:.5,car:[800,1100]}]},
- prestige:{n:'Conteneur Prestige',cost:45000,col:'#23262b',d:'Une voiture sur trois',pity:5,t:[{p:25,cr:[20000,60000]},{p:30,it:2},{p:10,it:3},{p:22,car:[700,800]},{p:13,car:[800,1100]}]}};
+ import:{n:'Conteneur Import',cost:15000,col:'#c8391f',d:'Une voiture sur cinq, jamais en double',pity:10,t:[{p:34,cr:[6000,20000]},{p:30,it:1},{p:16,it:2},{p:14,car:[0,700]},{p:5.5,car:[700,800]},{p:.5,car:[800,1100]}]},
+ prestige:{n:'Conteneur Prestige',cost:45000,col:'#23262b',d:'Une voiture sur trois, jamais en double',pity:5,t:[{p:25,cr:[20000,60000]},{p:30,it:2},{p:10,it:3},{p:22,car:[700,800]},{p:13,car:[800,1100]}]}};
 export const label=e=>e.cr?`${e.cr[0].toLocaleString('fr-FR')} à ${e.cr[1].toLocaleString('fr-FR')} pistons`:e.it!==undefined?`Objet ${RAR[e.it][0].toLowerCase()}`:e.car[1]<600?'Voiture classe C ou B':e.car[1]<=700?'Voiture classe C, B ou A':e.car[0]<800?'Voiture classe S1':'Voiture classe S2 ou X';
 const pick=(t,r)=>{let x=r()*t.reduce((a,e)=>a+e.p,0);for(const e of t)if((x-=e.p)<0)return e;return t[t.length-1]};
 const one=(a,r)=>a[Math.min(a.length-1,Math.floor(r()*a.length))];
+// jamais deux fois la même chose : on tire parmi ce que le joueur n'a pas encore. Quand une classe est complète, la voiture manquante la plus proche ; quand il a tout, le double devient des pistons
+const neufV=(S,a,b,r)=>{const L=cars(a,b),N=S?L.filter(id=>!owns(S,id)):L;if(N.length||!S)return one(N,r);const e=id=>PI[id]<a?a-PI[id]:PI[id]-b,M=CARS.map(c=>c.id).filter(id=>!owns(S,id)).sort((x,y)=>e(x)-e(y)).slice(0,5);return one(M.length?M:L,r)};
+const neufO=(S,k,r)=>{const L=ITEMS.filter(i=>i.r===k);if(!S)return one(L,r).id;const N=ITEMS.filter(i=>i.r!==undefined&&!S.inv[i.id]),d=Math.min(...N.map(i=>Math.abs(i.r-k)));return one(N.length?N.filter(i=>Math.abs(i.r-k)===d):L,r).id};
 // tirage d'une ligne : {cr} | {it} | {car}
-const draw=(e,r)=>e.cr?{cr:Math.round((e.cr[0]+(e.cr[1]-e.cr[0])*r()**1.6)/100)*100}:e.it!==undefined?{it:one(ITEMS.filter(i=>i.r===e.it),r).id}:{car:one(cars(...e.car),r)};
+const draw=(e,r,S)=>e.cr?{cr:Math.round((e.cr[0]+(e.cr[1]-e.cr[0])*r()**1.6)/100)*100}:e.it!==undefined?{it:neufO(S,e.it,r)}:{car:neufV(S,...e.car,r)};
 export const rarOf=g=>g.car?(PI[g.car]>=800?3:PI[g.car]>=700?2:1):g.it?IT[g.it].r:g.box?(g.box==='prestige'?3:g.box==='import'?2:1):g.cr>=20000?2:g.cr>=8000?1:0;
 export const sample=(b,r=Math.random)=>draw(pick(BOX[b].t,r),r);
 export const owns=(S,id)=>S.own.includes(id),hasIt=(S,i)=>i.r===undefined||!!S.inv[i.id];
 // donne le gain ; un double est converti en crédits (35 % du prix)
 export function give(S,g){const o={...g};if(g.cr)S.cr+=g.cr;else if(g.box)S.boxes[g.box]=(S.boxes[g.box]||0)+1;else if(g.car){if(owns(S,g.car)){o.dup=Math.round(carPrice(g.car)*.35);S.cr+=o.dup}else S.own.push(g.car)}else if(g.it){if(S.inv[g.it]){o.dup=Math.round(itemPrice(IT[g.it])*.35);S.cr+=o.dup}else S.inv[g.it]=1}return o}
-export function openBox(S,b,r=Math.random){const B=BOX[b];if(S.boxes[b]>0)S.boxes[b]--;else if(S.cr>=B.cost)S.cr-=B.cost;else return null;(S.st??={}).box=(S.st.box||0)+1;let t=B.t;const n=(S.pity[b]||0)+1;if(B.pity&&n>=B.pity)t=t.filter(e=>e.car);const g=draw(pick(t,r),r);if(B.pity)S.pity[b]=g.car?0:n;return give(S,g)}
+export function openBox(S,b,r=Math.random){const B=BOX[b];if(S.boxes[b]>0)S.boxes[b]--;else if(S.cr>=B.cost)S.cr-=B.cost;else return null;(S.st??={}).box=(S.st.box||0)+1;let t=B.t;const n=(S.pity[b]||0)+1;if(B.pity&&n>=B.pity)t=t.filter(e=>e.car);const g=draw(pick(t,r),r,S);if(B.pity)S.pity[b]=g.car?0:n;return give(S,g)}
 // roue du jour
 export const WHEEL=[{p:28,cr:2000},{p:18,box:'atelier'},{p:22,cr:5000},{p:7,rit:1},{p:12,cr:10000},{p:8,box:'import'},{p:3,cr:25000},{p:2,box:'prestige'}];
 export const wlabel=e=>e.cr?`${e.cr.toLocaleString('fr-FR')} pistons`:e.rit!==undefined?'Objet rare':BOX[e.box].n;
 export const today=(d=new Date())=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
-export function spin(S,r=Math.random){day(S);if(S.day.spun)return null;const e=pick(WHEEL,r),i=WHEEL.indexOf(e);S.day.spun=1;return{i,g:give(S,e.cr?{cr:e.cr}:e.box?{box:e.box}:{it:one(ITEMS.filter(x=>x.r===e.rit),r).id})}}
+export function spin(S,r=Math.random){day(S);if(S.day.spun)return null;const e=pick(WHEEL,r),i=WHEEL.indexOf(e);S.day.spun=1;return{i,g:give(S,e.cr?{cr:e.cr}:e.box?{box:e.box}:{it:neufO(S,e.rit,r)})}}
 // missions : trois par jour, les mêmes pour toute la journée
 export const MIS={race:['Terminer {n} courses',2,4000],win:['Gagner {n} course',1,6000],km:['Rouler {n} km',15,4000],clean:['Réussir {n} secteurs propres',12,4500],radar:['Passer {n} radars',5,3500],drift:['Marquer {n} points en glisse',24000,4500],story:['Terminer {n} épreuve de carrière',1,6000],lap:['Boucler {n} tours libres',2,4000]};
 // la conduite ne se paie plus : ces missions ne sont plus tirées, et remplacées si elles étaient en cours

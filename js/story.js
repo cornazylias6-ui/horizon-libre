@@ -1,5 +1,5 @@
 // Mode histoire : chapitres, épreuves, personnages. type : course, duel, elim (élimination), chrono, chasse (rattraper), drift.
-export const TY={course:'Course',duel:'Duel',elim:'Élimination',chrono:'Contre-la-montre',chasse:'Poursuite',drift:'Drift',survie:'Course infinie',radar:'Radars'};
+export const TY={course:'Course',duel:'Duel',elim:'Élimination',chrono:'Contre-la-montre',chasse:'Poursuite',drift:'Drift',survie:'Course infinie',radar:'Radars',cavale:'Cavale'};
 const N='Nora';
 export const STORY=[
 {t:'Premiers tours',s:'Petites voitures, gros cœur',cars:['mx5','escort','mini','ae86'],ev:[
@@ -136,4 +136,4 @@ export const stars=(S,id)=>S.hist?.[id]||0;
 // une épreuve s'ouvre quand la précédente est gagnée
 export const open=(S,e)=>{const i=ALL.indexOf(e);return!i||stars(S,e.id)>0||stars(S,ALL[i-1].id)>0};
 export const nextEv=S=>ALL.find(e=>!stars(S,e.id));
-export const goal=(e,f)=>({course:`Finir ${e.goal===1?'premier':'dans les '+e.goal+' premiers'}`,duel:`Battre ${e.riv}`,elim:e.full?'Tenir jusqu’aux quatre derniers':'Être le dernier en piste',radar:`Cumuler ${f||'…'} km/h sur six radars`,chrono:`Un tour en moins de ${f||'…'}`,chasse:`Rattraper ${e.riv} avant la fin du tour`,drift:`${(e.pts||0).toLocaleString('fr-FR')} points en ${e.lim} secondes`,survie:`Passer ${e.g1} portiques avant la fin du temps`})[e.type];
+export const goal=(e,f)=>({course:`Finir ${e.goal===1?'premier':'dans les '+e.goal+' premiers'}`,duel:`Battre ${e.riv}`,elim:e.full?'Tenir jusqu’aux quatre derniers':'Être le dernier en piste',radar:`Cumuler ${f||'…'} km/h sur six radars`,chrono:`Un tour en moins de ${f||'…'}`,chasse:`Rattraper ${e.riv} avant la fin du tour`,drift:`${(e.pts||0).toLocaleString('fr-FR')} points en ${e.lim} secondes`,survie:`Passer ${e.g1} portiques avant la fin du temps`,cavale:'Échapper à la police pendant au moins une minute'})[e.type];

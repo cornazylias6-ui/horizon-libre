@@ -1,5 +1,7 @@
 // Épreuves refaites : points de corde en drift, trois fantômes en chrono, voitures en danger en élimination, zones à étoiles en balade.
 import * as T from 'three';import {Ghost,pace} from './arcade.js';import {canvas} from './world.js';import {MAPS} from './maps.js';
+// jauge d'arrestation, et treize épreuves au menu
+document.head.append(Object.assign(document.createElement('style'),{textContent:`#arr{position:absolute;left:50%;top:84px;width:190px;margin-left:-95px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;font-weight:800;font-size:14px;color:#fff;text-shadow:0 1px 4px #000}#arr.on{opacity:1}#hud:has(#arr) #tRew,body:has(#arr) #tRew{display:none!important}#arr i{display:block;height:8px;margin-top:4px;background:#0a0c0fb0;border-radius:2px;overflow:hidden}#arr u{display:block;height:100%;width:0;background:#e0281d}@media(orientation:portrait){#arr{top:112px}}@media(orientation:landscape){#view .qt{grid-template-columns:repeat(7,1fr)}#view .qt [data-k=qtcavale]{grid-column:span 2}}@media(min-width:641px) and (orientation:landscape){.evs.dfm{grid-template-columns:repeat(6,1fr)!important}}@media(max-height:699px) and (orientation:landscape){#view .qt b{font-size:13.5px;letter-spacing:-.035em}}@media(min-height:700px) and (orientation:landscape){#view .qt{grid-template-columns:repeat(5,1fr)}#view .qt [data-k=qtcavale],#view .qt [data-k=qtcourse]{grid-column:span 2}}`}));
 const cl=(x,a,b)=>x<a?a:x>b?b:x;
 // courbure signée de la route : positive quand l'intérieur du virage est du côté des lat positifs
 function courbe(w){const M=w.M,k=new Float32Array(M),s=5;for(let i=0;i<M;i++){const a=w.P[(i-s+M)%M],b=w.P[(i+s)%M];k[i]=Math.asin(cl(a.tz*b.tx-a.tx*b.tz,-1,1))/(2*s*w.ds)}// côté réel de lat>0, mesuré sur la carte
@@ -40,6 +42,45 @@ export class Menace{
   for(let j=this.out.length;j--;){const q=this.out[j],o=q[0],k=o.car;q[1]+=dt;const n=o.w.near(k.x,k.z),sd=n&&n.lat<0?-1:1;const aim=n?o.w.at(n.i+5,sd*(W-1)):null,e=aim?Math.atan2(Math.sin(Math.atan2(aim.x-k.x,aim.z-k.z)-k.yaw),Math.cos(Math.atan2(aim.x-k.x,aim.z-k.z)-k.yaw)):0;k.step(dt/2,{thr:0,brk:q[1]>.5?.55:0,steer:cl(e*1.6,-.5,.5),hb:false});k.step(dt/2,{thr:0,brk:q[1]>.5?.55:0,steer:cl(e*1.6,-.5,.5),hb:false});o.brk=1;o.draw(o.w.night,dt,3,900);if(Math.random()<dt*26)parts.add(k.x-k.F[0]*1.4,k.y+.7,k.z-k.F[2]*1.4,(Math.random()-.5)*2,1.6+Math.random()*1.5,(Math.random()-.5)*2,-1);if(q[1]>4.2){o.g.visible=false;this.out.splice(j,1)}}
   document.body.classList.toggle('dang',this.moi&&race.next<9)}
  free(){for(const s of this.sp){s.removeFromParent();s.material.dispose()}this.tx.dispose();document.body.classList.remove('dang')}}
+// ----- cavale : la police te poursuit, l'alerte monte, les barrages arrivent. Chaque patrouille roule avec les vraies performances de sa voiture -----
+export const CAV=[60,120,180],COPS=['golf5','superb','subaru','charger','evo10','mustgt','camss','rs6n','hellcat','gtr','huracan','m720','ccx','veyron','agera'];
+const wrp=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// rampe de gyrophares posée sur le toit, et lueur au sol
+function rampe(v,tx){const b=new T.Box3().setFromObject(v.lb),p=new T.Vector3();let y=0;v.lb.traverse(o=>{const a=o.isMesh&&o.geometry.attributes.position;if(!a)return;for(let i=0;i<a.count;i+=3){p.fromBufferAttribute(a,i);if(Math.abs(p.x)<.4&&Math.abs(p.z+.15)<.5&&p.y>y)y=p.y}});y=Math.min(y||b.max.y,b.max.y);const G=new T.Group(),L=[];G.position.set(0,y+.05,-.15);G.add(new T.Mesh(new T.BoxGeometry(1.06,.09,.24),v.rm=new T.MeshStandardMaterial({color:'#0b0d10',roughness:.3})));
+ for(const[x,c]of[[-.36,'#ff1b12'],[.36,'#1d4dff']]){const m=new T.MeshBasicMaterial({color:c,toneMapped:false}),q=new T.Mesh(new T.BoxGeometry(.32,.1,.26),m),h=new T.Sprite(new T.SpriteMaterial({map:tx,color:c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false})),s=new T.Mesh(new T.PlaneGeometry(9,9).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:tx,color:c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));q.position.x=h.position.x=x;h.position.y=.08;h.scale.setScalar(1.9);s.position.set(x*5,-y-.01,0);s.renderOrder=3;G.add(q,h,s);L.push({m,h,s,c:new T.Color(c)})}
+ G.traverse(q=>q.layers.enable(1));v.lb.parent.parent.add(G);return{G,L}}
+export class Cavale{
+ // o : {lance(voiture, vitesse), dit(texte)}
+ constructor(w,race,line,vl,o){Object.assign(this,{w,r:race,line,vl,o});this.arr=0;this.niv=1;this.nb=0;this.bt=16;this.h=0;this.tx=canvas(128,128,c=>{const a=c.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'#fff');a.addColorStop(.18,'#8a8a8a');a.addColorStop(.5,'#222');a.addColorStop(1,'#000');c.fillStyle=a;c.fillRect(0,0,128,128)});this.C=race.riv.map((v,i)=>{v.cop={i,et:'off',t:i<2?0:6+i*3,ph:i*.37};v.nc='#5b93ff';v.ra=rampe(v,this.tx);this.dort(v);return v});
+  const jg=this.jg=document.createElement('div');jg.id='arr';jg.innerHTML='<b>Arrestation</b><i><u></u></i>';document.getElementById('hud')?.append(jg)}
+ dort(v,t=3){const k=v.car;v.cop.et='off';v.cop.t=t;v.net=()=>1;v.g.visible=false;k.V[0]=k.V[1]=k.V[2]=0;k.P[0]=3e4+v.cop.i*50;k.P[2]=3e4;k.pose();k.u=0;v.pl=v.pv=null}
+ pose(v,d,la,vit){const w=this.w,M=w.M,f=(((this.r.me.last??0)+d/w.ds)%M+M)%M,k=v.car;k.reset(f,la);k.tn=null;v.net=null;v.g.visible=true;v.stuck=0;v.pl=v.pv=null;v.prog=this.r.me.prog+d/w.ds;v.last=f;v.cop.lo=0;if(vit)this.o.lance(k,vit);return f}
+ // patrouille lancée : dans ton dos, ou à ta rencontre quand tu as pris trop d'avance
+ entre(v,dev){const w=this.w,M=w.M,me=this.r.me,u=Math.max(8,me.car.u),d=dev?330+Math.random()*90:-(75+v.cop.i*14),i=(Math.floor((me.last??0)+d/w.ds)%M+M)%M,lim=(v.car.v[(i+6)%M]||20)*.9;this.pose(v,d,cl((this.line.e[i]||0)+(v.cop.i%2?1.3:-1.3),-w.W+1.4,w.W-1.4),dev?Math.min(lim,u*.6):Math.min(lim,u*1.04,v.car.s.vmax/3.6*.9));v.cop.et='file'}
+ // barrage : des voitures en travers, un seul côté reste ouvert
+ barrage(){const w=this.w,n=Math.max(1,Math.floor((w.W*2-(this.niv>4?5.2:7))/4.8)),L=this.C.filter(v=>v.cop.et==='off').slice(0,n);if(L.length<n)return false;const s=Math.random()<.5?1:-1;L.forEach((v,j)=>{this.pose(v,400+j*1.5,s*(w.W-2.3-j*4.8),0);const k=v.car;k.gp=k.gr=0;k.put(k.yaw+s*Math.PI/2);v.cop.et='bar';v.pv=0});this.nb++;this.o.dit('Barrage en vue, un côté est libre');return true}
+ get actifs(){return this.C.filter(v=>v.cop.et==='file').length}
+ // renvoie 'pris' ou 'libre' quand c'est fini
+ up(dt,t){const me=this.r.me,k=me.car,w=this.w,ds=w.ds,V=Math.abs(k.u),la=w.near(k.x,k.z)?.lat||0,niv=Math.min(5,1+Math.floor(t/32));if(niv>this.niv){this.niv=niv;this.o.dit(['','','Alerte 2 : une patrouille de plus','Alerte 3 : des barrages arrivent','Alerte 4 : toutes les unités','Alerte 5 : tiens bon'][niv])}
+  const vise=[2,3,3,4,4][niv-1];let act=this.actifs,pr=0,dmin=999;
+  for(const v of this.C){const c=v.cop,o=v.car;if(c.et==='off'){if(t>.1&&(c.t-=dt)<=0&&act<vise){this.entre(v,t>12&&(c.dv=!c.dv));act++}continue}
+   const d=(me.prog-v.prog)*ds,D=Math.hypot(o.x-k.x,o.z-k.z);dmin=Math.min(dmin,D);if(D<(V<2?13:9.5))pr++;if(c.et==='bar'){if(d>70||d<-620)this.dort(v,5);continue}
+   /* semée : elle décroche et une autre prend le relais ; coincée loin de toi : pareil */c.lo=d>210||d<-430||Math.abs(o.u)<1.5&&D>22||V<6&&d<-24?(c.lo||0)+dt:0;if(c.lo>2.5){this.dort(v,2.5+Math.random()*2);continue}
+   const s=c.i%2?1:-1,lim=w.W-1.3;
+   if(V<6&&d<46){/* tu es presque arrêté : elles t'encerclent */v.pl=cl(la+s*(d>0?1.9:1),-lim,lim);v.pv=d<-3?0:Math.sqrt(Math.max(0,d-4.5)*11)+.6}
+   else if(d>46){v.pl=null;v.pv=null}
+   else if(d>5.5){/* dans ton coffre : l'une pousse, l'autre cherche l'ouverture à côté */v.pv=null;v.pl=cl(la+(c.i%3===0&&d<20?0:s*2.5),-lim,lim)}
+   else if(d>-5){/* à ta hauteur : elle se rabat sur toi et essaie de passer devant */v.pv=null;const ol=w.near(o.x,o.z)?.lat??la,q=Math.sign(ol-la)||s;v.pl=cl(la+q*(niv>2?1.5:2),-lim,lim)}
+   else{/* devant : elle te ferme la porte en freinant, de plus en plus près */v.pl=cl((v.pl??la)+(la-(v.pl??la))*Math.min(1,dt*(.9+niv*.25)),-lim,lim);const vf=v.car.v[((Math.floor(v.last??0)+2)%w.M+w.M)%w.M]||20;v.pv=Math.max(V*(.92-.03*niv),vf*(d<-45?.42:.66-.05*niv),5)}}
+  this.d=dmin;/* arrêté quand tu roules presque au pas avec une patrouille contre toi */this.arr=cl(this.arr+(V<6.5&&pr?dt/(3.4-Math.min(1.2,pr*.4)):-dt*.55),0,1);
+  if(niv>2&&(this.bt-=dt)<=0)this.bt=V>14&&this.barrage()?24-niv*2:3;
+  return this.arr>=1?'pris':t>=CAV[2]?'libre':null}
+ // gyrophares : double éclat, un côté puis l'autre
+ dessine(dt,nuit){this.h+=dt;for(const v of this.C){if(!v.g.visible)continue;const t=(this.h*1.9+v.cop.ph)%1;v.ra.G.visible=!v.cache0;v.ra.L.forEach((l,i)=>{const a=(t+i*.5)%1,e=a<.11||a>.17&&a<.3?1:0;l.m.color.copy(l.c).multiplyScalar(.12+e*2.4);l.h.material.opacity=e*(nuit?.95:.6);l.s.material.opacity=e*(nuit?.5:.1)})}
+  const a=this.arr;this.jg.classList.toggle('on',a>.02);this.jg.lastChild.firstChild.style.width=a*100+'%'}
+ // patrouilles à entendre, de la plus proche à la plus loin
+ get voix(){const k=this.r.me.car;return this.C.filter(v=>v.g.visible).map(v=>[Math.hypot(v.car.x-k.x,v.car.z-k.z),v]).sort((a,b)=>a[0]-b[0]).slice(0,2).map(q=>q[1].car)}
+ free(){this.jg.remove();this.tx.dispose();for(const v of this.C)v.ra.G.traverse(o=>{if(o.isMesh)o.geometry.dispose();o.material?.dispose()})}}
 // ----- balade : cinq zones par map, trois étoiles chacune, lancées en passant sous une arche -----
 export const ZT={vit:['Zone de vitesse','#ff7a4a','VITESSE'],drift:['Zone de drift','#c46bff','DRIFT'],sprint:['Sprint','#ffc93c','SPRINT'],ligne:['Trajectoire parfaite','#4fc3ff','TRAJECTOIRE']};
 /* une arche retirée rend sa mémoire : sinon chaque course en laissait une trentaine de morceaux */const jeter=g=>{g.removeFromParent();g.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}})};
